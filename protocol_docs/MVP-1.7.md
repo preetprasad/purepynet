@@ -1,0 +1,5 @@
+# MVP 1.7 — Authentication and resumption
+
+Optional application-facing AuthenticatedSessions API extends the 1.6 registry. Register credentials as UTF-8 username and password bytes; each password is stored as PBKDF2-HMAC-SHA256 (600,000 iterations, random 16-byte salt). Login returns a session ID and 32-byte random bearer token. Only SHA-256 token digests are retained. Disconnect detaches authenticated sessions without refreshing their deadline. Resume requires a detached, unexpired session and matching token; it rotates the token and binds the new owner. Close and expiration remove token metadata. Detached sessions count toward capacity.
+
+The original 17-byte session wire format is unchanged. Login and resume are local application API operations, not new wire opcodes; a remote login protocol and encrypted channel are not provided. No rate limiting, persistent credential store, concurrent access or automatic timers. Never send passwords or bearer tokens over an unprotected network. Run `python auth_session.py` and `python -m unittest discover -s tests -v`.
