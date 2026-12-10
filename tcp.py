@@ -4,6 +4,7 @@ from collections import deque
 from dataclasses import dataclass
 from ipaddress import IPv4Address
 from ipv4 import IPv4Packet, checksum
+from congestion import Reno
 
 SYN, ACK, FIN = 2, 16, 1
 PROTOCOL = 6
@@ -57,13 +58,16 @@ class Segment:
 
 class Connection:
     """One configured peer; cumulative ACKs and bounded in-order delivery."""
-    def __init__(self, local, remote, local_port, remote_port, isn=0, *, passive=False, send_window=65535, receive_capacity=65535):
+    def __init__(self, local, remote, local_port, remote_port, isn=0, *, passive=False, send_window=65535, receive_capacity=65535, congestion=None):
         self.local, self.remote = str(IPv4Address(local)), str(IPv4Address(remote))
         if not all(type(p) is int and 1 <= p <= 65535 for p in (local_port, remote_port)) or type(isn) is not int or not 0 <= isn <= MASK:
             raise ValueError('invalid endpoint or ISN')
         self.local_port, self.remote_port = local_port, remote_port
         if any(type(n) is not int or not 1 <= n <= 65535 for n in (send_window, receive_capacity)):
             raise ValueError('invalid window or receive capacity')
+        if congestion is not None and not isinstance(congestion, Reno):
+            raise ValueError("expected Reno controller")
+        self.congestion = congestion
         self.send_window = send_window
         self.receive_capacity = receive_capacity
         self.snd = self.snd_una = isn
@@ -86,7 +90,8 @@ class Connection:
 
     @property
     def available_window(self):
-        return max(0, self.send_window - self.in_flight)
+        limit = self.send_window if self.congestion is None else min(self.send_window, self.congestion.cwnd)
+        return max(0, limit - self.in_flight)
 
     def _packet(self, flags, sequence, payload=b''):
         segment = Segment(self.local_port, self.remote_port, sequence,
@@ -106,6 +111,8 @@ class Connection:
             raise ValueError('cannot send data in current state')
         if not isinstance(payload, bytes) or not 1 <= len(payload) <= MAX_DATA:
             raise ValueError('invalid data segment')
+        if self.congestion is not None and len(payload) > self.congestion.mss:
+            raise ValueError("segment exceeds MSS")
         if len(payload) > self.available_window:
             raise ValueError('send window exhausted')
         raw = self._packet(ACK, self.snd, payload)
@@ -129,6 +136,13 @@ class Connection:
             packets.append(self._packet(ACK, seq, payload))
             seq = (seq + len(payload)) & MASK
         return packets
+
+    def congestion_timeout(self):
+        """Caller signals timeout; replay oldest outstanding segment."""
+        if self.congestion is None or not self._outstanding:
+            raise ValueError("no congestion-controlled outstanding data")
+        self.congestion.timeout(self.in_flight)
+        return self._packet(ACK, self.snd_una, self._outstanding[0])
 
     def _ack_distance(self, ack):
         advance = distance(self.snd_una, ack)
@@ -188,8 +202,15 @@ class Connection:
                 # Restrict accepted sequence numbers to a bounded interval.
                 if min(distance(self.rcv, s.sequence), distance(s.sequence, self.rcv)) > 65535:
                     raise ValueError('unexpected ACK sequence')
+                if self.congestion is not None and self._outstanding:
+                    if advance:
+                        self.congestion.acknowledged(advance)
+                    elif s.acknowledgment == self.snd_una and self.congestion.duplicate(self.in_flight):
+                        return self._packet(ACK, self.snd_una, self._outstanding[0])
                 self._apply_ack(advance)
                 return None
+            if advance and self.congestion is not None and self._outstanding:
+                self.congestion.acknowledged(advance)
             self._apply_ack(advance)
             # Go-back-N receiver: drop out-of-order or overlapping segments,
             # acknowledge the current contiguous prefix, and never redeliver.
