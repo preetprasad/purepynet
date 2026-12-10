@@ -74,24 +74,24 @@ class TCPTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             with self.server(count=2) as (port, outcomes):
                 with socket.create_connection(('127.0.0.1', port), timeout=2) as peer:
-                    peer.sendall(b'\x00\x00\x00\x01\xff')
+                    peer.sendall(b'~\x00\x00\x00\x01\xff~')
                     peer.shutdown(socket.SHUT_WR)
                     self.assertEqual(peer.recv(1), b'')
                 self.assertEqual(exchange('healthy', port=port), 'healthy')
-        self.assertEqual(outcomes, [False, True])
+        self.assertEqual(outcomes, [True, True])
 
     def test_oversized_peer_then_valid_peer(self):
         with contextlib.redirect_stderr(io.StringIO()):
             with self.server(count=2) as (port, outcomes):
                 with socket.create_connection(('127.0.0.1', port), timeout=2) as peer:
-                    peer.sendall((MAX_MESSAGE_BYTES + 1).to_bytes(4, 'big'))
+                    peer.sendall(b'~' + (MAX_MESSAGE_BYTES + 1).to_bytes(4, 'big') + b'~')
                     peer.shutdown(socket.SHUT_WR)
                     try:
                         self.assertEqual(peer.recv(1), b'')
                     except ConnectionResetError:
                         pass
                 self.assertEqual(exchange('healthy', port=port), 'healthy')
-        self.assertEqual(outcomes, [False, True])
+        self.assertEqual(outcomes, [True, True])
 
     def test_idle_peer_timeout_then_valid_peer(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -128,7 +128,7 @@ class TCPTests(unittest.TestCase):
         self.assertEqual(outcomes, [True])
 
     def test_truncated_frames_then_valid_peer(self):
-        for bad in [b'\x00\x00', b'\x00\x00\x00\x03ab']:
+        for bad in [b'~\x00\x00', b'~\x00\x00\x00\x03ab']:
             with self.subTest(bad=bad), contextlib.redirect_stderr(io.StringIO()):
                 with self.server(count=2) as (port, outcomes):
                     with socket.create_connection(('127.0.0.1', port), timeout=2) as peer:
@@ -137,6 +137,19 @@ class TCPTests(unittest.TestCase):
                         self.assertEqual(peer.recv(1), b'')
                     self.assertEqual(exchange('healthy', port=port), 'healthy')
                 self.assertEqual(outcomes, [False, True])
+
+    def test_same_connection_recovery(self):
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            with self.server() as (port, outcomes):
+                with socket.create_connection(('127.0.0.1', port), timeout=2) as peer:
+                    peer.sendall(encode_frame('before') + b'~\x7d\x00~' + encode_frame('after~}'))
+                    reader = FrameReader(peer)
+                    self.assertEqual(reader.read_message(), 'before')
+                    self.assertEqual(reader.read_message(), 'after~}')
+                    peer.shutdown(socket.SHUT_WR)
+                    self.assertIsNone(reader.read_message())
+            self.assertEqual(outcomes, [True])
+            self.assertIn('Discarded 1', log.getvalue())
 
     def test_empty_batch_does_not_connect(self):
         with patch('purepynet_client.socket.create_connection') as connect:
@@ -152,23 +165,23 @@ class TCPTests(unittest.TestCase):
 
 
 class FramingTests(unittest.TestCase):
-    def reader(self, chunks):
+    def reader(self, chunks, *, recover=False):
         from unittest.mock import Mock
         peer = Mock(spec=socket.socket)
         peer.recv.side_effect = list(chunks) + [b'']
-        return FrameReader(peer), peer
+        return FrameReader(peer, recover=recover), peer
 
     def test_wire_vectors(self):
-        self.assertEqual(encode_frame('Hello'), bytes.fromhex('0000000548656c6c6f'))
-        self.assertEqual(encode_frame(''), bytes(4))
-        self.assertEqual(encode_frame('x' * MAX_MESSAGE_BYTES)[:4], bytes.fromhex('00010000'))
+        self.assertEqual(encode_frame('Hello'), bytes.fromhex('7e0000000548656c6c6f7e'))
+        self.assertEqual(encode_frame(''), bytes.fromhex('7e000000007e'))
+        self.assertEqual(encode_frame('x' * MAX_MESSAGE_BYTES)[:5], bytes.fromhex('7e00010000'))
 
     def test_all_single_split_positions(self):
-        wire = encode_frame('abc') + encode_frame('') + encode_frame('defg')
+        wire = encode_frame('a~}bc') + encode_frame('') + encode_frame('defg')
         for index in range(1, len(wire)):
             with self.subTest(index=index):
                 reader, _ = self.reader([wire[:index], wire[index:]])
-                self.assertEqual([reader.read_message() for _ in range(4)], ['abc', '', 'defg', None])
+                self.assertEqual([reader.read_message() for _ in range(4)], ['a~}bc', '', 'defg', None])
 
     def test_bytewise_reads(self):
         wire = encode_frame('abc') + encode_frame('z')
@@ -187,23 +200,102 @@ class FramingTests(unittest.TestCase):
     def test_oversize_rejected_without_reading_payload(self):
         for size in [MAX_MESSAGE_BYTES + 1, 0xffffffff]:
             with self.subTest(size=size):
-                reader, peer = self.reader([size.to_bytes(4, 'big')])
+                reader, peer = self.reader([b'~' + size.to_bytes(4, 'big')])
                 with self.assertRaisesRegex(ProtocolError, 'maximum size'):
                     reader.read_message()
                 self.assertEqual(peer.recv.call_count, 1)
 
     def test_truncated_header_payload(self):
-        for data, error in [(b'\x00', 'header'), (b'\x00\x00\x00\x02a', 'payload')]:
+        for data, error in [(b'~\x00', 'EOF'), (b'~\x00\x00\x00\x02a', 'EOF')]:
             with self.subTest(data=data):
                 reader, _ = self.reader([data])
                 with self.assertRaisesRegex(ProtocolError, error):
                     reader.read_message()
 
     def test_valid_frame_before_invalid_coalesced_frame(self):
-        reader, _ = self.reader([encode_frame('ok') + b'\x00\x00\x00\x01\xff'])
+        reader, _ = self.reader([encode_frame('ok') + b'~\x00\x00\x00\x01\xff~'])
         self.assertEqual(reader.read_message(), 'ok')
         with self.assertRaisesRegex(ProtocolError, 'non-ASCII'):
             reader.read_message()
+
+
+    def test_escaped_header_and_payload_vectors(self):
+        self.assertEqual(encode_frame('~}'), bytes.fromhex('7e000000027d5e7d5d7e'))
+        for size, escaped in [(125, '7d5d'), (126, '7d5e'), (32000, '7d5d00'), (32256, '7d5e00')]:
+            with self.subTest(size=size):
+                wire = encode_frame('x' * size)
+                self.assertIn(bytes.fromhex(escaped), wire[1:7])
+                reader, _ = self.reader([wire])
+                self.assertEqual(reader.read_message(), 'x' * size)
+
+    def test_all_ascii_bytes(self):
+        message = ''.join(map(chr, range(128)))
+        reader, _ = self.reader([encode_frame(message)])
+        self.assertEqual(reader.read_message(), message)
+
+    def test_worst_case_stuffing(self):
+        message = '~}' * (MAX_MESSAGE_BYTES // 2)
+        wire = encode_frame(message)
+        self.assertEqual(len(wire), 2 * MAX_MESSAGE_BYTES + 6)
+        reader, _ = self.reader([wire[i:i+4096] for i in range(0, len(wire), 4096)])
+        self.assertEqual(reader.read_message(), message)
+
+    def test_shared_and_repeated_flags(self):
+        wire = b'~~~' + encode_frame('a') + encode_frame('')[1:] + b'~~~'
+        reader, _ = self.reader([wire])
+        self.assertEqual([reader.read_message() for _ in range(3)], ['a', '', None])
+        self.assertEqual(reader.errors, 0)
+
+    def test_recovery_each_malformed_candidate(self):
+        candidates = [b'noise', b'~\x00~', b'~\x00\x00\x00\x03a~',
+                      b'~\x00\x00\x00\x00a~', b'~\x00\x00\x00\x01\xff~',
+                      b'~\x7d\x01~', b'~\x7d~',
+                      b'~' + (MAX_MESSAGE_BYTES+1).to_bytes(4, 'big') + b'junk~']
+        for bad in candidates:
+            with self.subTest(bad=bad):
+                wire = bad + encode_frame('~good}')
+                reader, _ = self.reader([bytes([b]) for b in wire], recover=True)
+                self.assertEqual(reader.read_message(), '~good}')
+                self.assertIsNone(reader.read_message())
+                self.assertEqual(reader.errors, 1)
+
+    def test_recovery_shared_boundary_after_dangling_escape(self):
+        reader, _ = self.reader([b'~\x7d' + encode_frame('ok')], recover=True)
+        self.assertEqual(reader.read_message(), 'ok')
+        self.assertEqual(reader.errors, 1)
+
+    def test_strict_mode_is_terminal(self):
+        reader, _ = self.reader([b'~\x7d\x00~' + encode_frame('ok')])
+        with self.assertRaisesRegex(ProtocolError, 'invalid escape'):
+            reader.read_message()
+        with self.assertRaisesRegex(ProtocolError, 'unusable'):
+            reader.read_message()
+
+    def test_eof_while_discarding(self):
+        reader, _ = self.reader([b'~\x7d\x00junk'], recover=True)
+        with self.assertRaisesRegex(ProtocolError, 'EOF'):
+            reader.read_message()
+        self.assertEqual(reader.errors, 1)
+
+    def test_bounded_discard(self):
+        reader, _ = self.reader([b'~' + (MAX_MESSAGE_BYTES+1).to_bytes(4, 'big')] +
+                                [b'x'*4096]*64 + [encode_frame('ok')], recover=True)
+        self.assertEqual(reader.read_message(), 'ok')
+        self.assertEqual(reader.errors, 1)
+        self.assertLessEqual(len(reader._body), MAX_MESSAGE_BYTES + 4)
+
+    def test_random_chunking(self):
+        import random
+        rng = random.Random(303)
+        messages = [''.join(chr(rng.randrange(128)) for _ in range(rng.randrange(200))) for _ in range(100)]
+        wire = b''.join(map(encode_frame, messages))
+        chunks = []
+        while wire:
+            size = rng.randint(1, 31)
+            chunks.append(wire[:size]); wire = wire[size:]
+        reader, _ = self.reader(chunks)
+        self.assertEqual([reader.read_message() for _ in messages], messages)
+        self.assertIsNone(reader.read_message())
 
 
 if __name__ == '__main__':

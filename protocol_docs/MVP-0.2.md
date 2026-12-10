@@ -1,5 +1,7 @@
 # MVP 0.2 — Tier 1.2: Custom framing protocol
 
+> Historical specification: the current implementation uses MVP 0.3. See [MVP-0.3.md](MVP-0.3.md).
+
 ## Scope
 
 Python 3.9+, standard library only. The operating system still supplies TCP/IP. This is an educational application protocol, not an implementation of Ethernet or TCP itself.

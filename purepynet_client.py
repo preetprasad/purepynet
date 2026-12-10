@@ -1,4 +1,4 @@
-"""PurePyNet MVP 0.2: persistent framed ASCII TCP echo client."""
+"""PurePyNet MVP 0.3: persistent byte-stuffed ASCII TCP echo client."""
 
 import argparse
 import socket

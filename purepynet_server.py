@@ -1,4 +1,4 @@
-"""PurePyNet MVP 0.2: sequential framed TCP echo server."""
+"""PurePyNet MVP 0.3: sequential byte-stuffed TCP echo server."""
 
 import argparse
 import socket
@@ -21,12 +21,16 @@ def create_listener(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> socke
 
 def handle_connection(connection: socket.socket, timeout: float = DEFAULT_TIMEOUT) -> None:
     connection.settimeout(timeout)
-    reader = FrameReader(connection)
-    while True:
-        message = reader.read_message()
-        if message is None:
-            return
-        connection.sendall(encode_frame(message))
+    reader = FrameReader(connection, recover=True)
+    try:
+        while True:
+            message = reader.read_message()
+            if message is None:
+                return
+            connection.sendall(encode_frame(message))
+    finally:
+        if reader.errors:
+            print(f'Discarded {reader.errors} malformed frame(s) or noise region(s)', file=sys.stderr)
 
 
 def serve_one(listener: socket.socket, timeout: float = DEFAULT_TIMEOUT) -> bool:
