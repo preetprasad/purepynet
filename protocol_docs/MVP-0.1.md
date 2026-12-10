@@ -1,5 +1,7 @@
 # MVP 0.1 — Tier 1.1: Raw TCP sockets
 
+Historical specification: these commands describe the v0.1 implementation. For the current wire protocol, see [MVP 0.2](MVP-0.2.md). The two versions are not wire-compatible.
+
 This first implementation is an educational TCP echo service over IPv4 using Python 3.9+ and the standard library. It uses the operating system's existing TCP/IP stack; it does not implement OSI physical/data-link layers or TCP itself.
 
 ## Run

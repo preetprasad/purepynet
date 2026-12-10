@@ -1,10 +1,10 @@
-"""PurePyNet MVP 0.1: sequential TCP echo server."""
+"""PurePyNet MVP 0.2: sequential framed TCP echo server."""
 
 import argparse
 import socket
 import sys
 
-from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, encode_ascii, receive_ascii
+from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, FrameReader, encode_frame
 
 
 def create_listener(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> socket.socket:
@@ -21,9 +21,12 @@ def create_listener(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> socke
 
 def handle_connection(connection: socket.socket, timeout: float = DEFAULT_TIMEOUT) -> None:
     connection.settimeout(timeout)
-    message = receive_ascii(connection)
-    connection.sendall(encode_ascii(message))
-    connection.shutdown(socket.SHUT_WR)
+    reader = FrameReader(connection)
+    while True:
+        message = reader.read_message()
+        if message is None:
+            return
+        connection.sendall(encode_frame(message))
 
 
 def serve_one(listener: socket.socket, timeout: float = DEFAULT_TIMEOUT) -> bool:

@@ -1,34 +1,50 @@
-"""PurePyNet MVP 0.1: ASCII TCP echo client."""
+"""PurePyNet MVP 0.2: persistent framed ASCII TCP echo client."""
 
 import argparse
 import socket
 import sys
+from typing import Iterable, List
 
-from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, encode_ascii, receive_ascii
+from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, FrameReader, ProtocolError, encode_frame
+
+
+def exchange_many(messages: Iterable[str], host: str = DEFAULT_HOST,
+                  port: int = DEFAULT_PORT, timeout: float = DEFAULT_TIMEOUT) -> List[str]:
+    # Validate all requests before connecting. Send/read in lockstep to avoid
+    # deadlocking when both peers have filled their socket send buffers.
+    requests = [(message, encode_frame(message)) for message in messages]
+    if not requests:
+        return []
+    responses = []
+    with socket.create_connection((host, port), timeout=timeout) as connection:
+        reader = FrameReader(connection)
+        for message, frame in requests:
+            connection.sendall(frame)
+            response = reader.read_message()
+            if response is None:
+                raise ProtocolError('peer closed before sending response frame')
+            if response != message:
+                raise ProtocolError('echo response does not match request')
+            responses.append(response)
+    return responses
 
 
 def exchange(message: str, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT,
              timeout: float = DEFAULT_TIMEOUT) -> str:
-    payload = encode_ascii(message)
-    with socket.create_connection((host, port), timeout=timeout) as connection:
-        connection.sendall(payload)
-        connection.shutdown(socket.SHUT_WR)
-        response = receive_ascii(connection)
-        if response != message:
-            raise ValueError('echo response does not match request')
-        return response
+    return exchange_many([message], host, port, timeout)[0]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('message', help='ASCII message to send')
+    parser.add_argument('messages', nargs='+', help='ASCII messages to send over one connection')
     parser.add_argument('--host', default=DEFAULT_HOST)
     parser.add_argument('--port', type=int, default=DEFAULT_PORT)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error('port must be between 1 and 65535')
     try:
-        print(exchange(args.message, args.host, args.port))
+        for response in exchange_many(args.messages, args.host, args.port):
+            print(response)
     except (OSError, ValueError) as exc:
         print(f'Client error: {exc}', file=sys.stderr)
         return 1
