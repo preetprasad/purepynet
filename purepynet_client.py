@@ -1,4 +1,4 @@
-"""PurePyNet MVP 0.4: persistent MAC-addressed ASCII TCP echo client."""
+"""PurePyNet MVP 0.5: CRC-protected, persistent MAC-addressed ASCII TCP echo client."""
 
 import argparse
 import socket

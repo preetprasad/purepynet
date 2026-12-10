@@ -3,6 +3,7 @@ import io
 import socket
 import threading
 import unittest
+import zlib
 from unittest.mock import Mock, patch
 
 from protocol_utils import (DEFAULT_CLIENT_MAC, DEFAULT_SERVER_MAC, HEADER_SIZE,
@@ -72,7 +73,7 @@ class MACTests(unittest.TestCase):
         source = parse_mac('7e:7d:00:00:00:01')
         destination = parse_mac('02:00:00:00:7e:7d')
         wire = encode_frame('~}', source=source, destination=destination)
-        self.assertEqual(wire, bytes.fromhex('7e 00000002 02000000 7d5e 7d5d 7d5e 7d5d 00000001 7d5e 7d5d 7e'))
+        self.assertEqual(wire, bytes.fromhex('7e00000002020000007d5e7d5d7d5e7d5d000000017d5e7d5d6d302a5f7e'))
         reader = self.reader(wire, chunk_size=1)
         self.assertEqual(reader.read_frame(), Frame(destination, source, '~}'))
         self.assertIsNone(reader.read_frame())
@@ -82,14 +83,17 @@ class MACTests(unittest.TestCase):
         destination = parse_mac('7e:7e:7e:7e:7e:7e')
         payload = '~' * MAX_MESSAGE_BYTES
         wire = encode_frame(payload, source=source, destination=destination)
-        self.assertEqual(len(wire), 2 * MAX_MESSAGE_BYTES + 30)
+        self.assertGreaterEqual(len(wire), 2 * MAX_MESSAGE_BYTES + 34)
+        self.assertLessEqual(len(wire), 2 * MAX_MESSAGE_BYTES + 38)
         reader = self.reader(wire)
         self.assertEqual(reader.read_frame(), Frame(destination, source, payload))
         self.assertIsNone(reader.read_frame())
 
     def test_invalid_wire_mac_recovery_and_strict_rejection(self):
         for dest, src in [(S, S), (b'\xff'*6, A), (S, b'\x00'*6)]:
-            bad = b'~\x00\x00\x00\x00' + dest + src + b'~'
+            body = b'\x00'*4 + dest + src
+            body += zlib.crc32(body).to_bytes(4, 'big')
+            bad = b'~' + body.replace(b'}', b'}\x5d').replace(b'~', b'}\x5e') + b'~'
             good = encode_frame('ok', source=A)
             with self.subTest(dest=dest, src=src):
                 strict = self.reader(bad + good)

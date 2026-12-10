@@ -1,4 +1,4 @@
-"""PurePyNet MVP 0.4: sequential MAC-addressed TCP echo server."""
+"""PurePyNet MVP 0.5: CRC-protected, sequential MAC-addressed TCP echo server."""
 
 import argparse
 import socket
@@ -44,6 +44,8 @@ def handle_connection(connection: socket.socket, timeout: float = DEFAULT_TIMEOU
     finally:
         if filtered:
             print(f'Filtered {filtered} address-mismatched frame(s)', file=sys.stderr)
+        if reader.checksum_errors:
+            print(f'CRC-32 mismatches: {reader.checksum_errors}', file=sys.stderr)
         if reader.errors:
             print(f'Discarded {reader.errors} malformed frame(s) or noise region(s)', file=sys.stderr)
 
