@@ -1,8 +1,9 @@
-"""Tier 1.4: addressed, byte-stuffed ASCII frames."""
+"""Tier 1.5: CRC-protected, addressed, byte-stuffed ASCII frames."""
 
 import socket
 import secrets
 import re
+import zlib
 from dataclasses import dataclass
 from typing import Optional
 
@@ -11,6 +12,8 @@ CHUNK_SIZE = 4096
 LENGTH_SIZE = 4
 MAC_SIZE = 6
 HEADER_SIZE = LENGTH_SIZE + 2 * MAC_SIZE
+CRC_SIZE = 4
+MAX_BODY_SIZE = HEADER_SIZE + MAX_MESSAGE_BYTES + CRC_SIZE
 DEFAULT_SERVER_MAC = bytes.fromhex("020000000001")
 DEFAULT_CLIENT_MAC = bytes.fromhex("020000000002")
 DEFAULT_TIMEOUT = 5.0
@@ -23,6 +26,15 @@ ESCAPE_XOR = 0x20
 
 class ProtocolError(ValueError):
     """Malformed, oversized, or incomplete frame."""
+
+
+class ChecksumError(ProtocolError):
+    """A complete frame failed CRC-32 verification."""
+
+
+def crc32(data: bytes) -> int:
+    """CRC-32/ISO-HDLC as an unsigned integer (standard check: CBF43926)."""
+    return zlib.crc32(data) & 0xffffffff
 
 
 def encode_ascii(message: str) -> bytes:
@@ -75,6 +87,7 @@ def encode_frame(message: str, *, source: bytes = DEFAULT_CLIENT_MAC,
     if source == destination:
         raise ValueError('source and destination MAC must differ')
     body = len(payload).to_bytes(LENGTH_SIZE, 'big') + destination + source + payload
+    body += crc32(body).to_bytes(CRC_SIZE, 'big')
     wire = bytearray([FLAG])
     for byte in body:
         if byte in (FLAG, ESCAPE):
@@ -107,6 +120,7 @@ class FrameReader:
         self._body = bytearray()
         self._expected = None
         self.errors = 0
+        self.checksum_errors = 0
 
     def _reset(self):
         self._body.clear()
@@ -114,12 +128,15 @@ class FrameReader:
         self._escaped = False
         self._discard = False
 
-    def _error(self, reason: str, *, boundary: bool = False):
+    def _error(self, reason: str, *, boundary: bool = False,
+               error_type=ProtocolError):
         self.errors += 1
+        if error_type is ChecksumError:
+            self.checksum_errors += 1
         self._reset()
         if not self._recover:
             self._failed = True
-            raise ProtocolError(reason)
+            raise error_type(reason)
         # If the error was detected at a flag, that flag already resyncs us.
         self._discard = not boundary
 
@@ -139,8 +156,13 @@ class FrameReader:
             if self._expected is None or len(self._body) != self._expected:
                 self._error('frame length mismatch', boundary=True)
                 return None
+            received_crc = int.from_bytes(self._body[-CRC_SIZE:], 'big')
+            if crc32(self._body[:-CRC_SIZE]) != received_crc:
+                self._error('CRC-32 checksum mismatch', boundary=True,
+                            error_type=ChecksumError)
+                return None
             try:
-                message = self._body[HEADER_SIZE:].decode('ascii')
+                message = self._body[HEADER_SIZE:-CRC_SIZE].decode('ascii')
             except UnicodeDecodeError:
                 self._error('frame contains non-ASCII payload', boundary=True)
                 return None
@@ -174,7 +196,7 @@ class FrameReader:
 
         # Do not store bytes beyond the announced length or size limit.
         if self._expected is not None and len(self._body) >= self._expected:
-            self._error('frame length mismatch: excess payload')
+            self._error('frame length mismatch: excess body bytes')
             return None
         self._body.append(byte)
         if len(self._body) == LENGTH_SIZE:
@@ -182,7 +204,7 @@ class FrameReader:
             if size > MAX_MESSAGE_BYTES:
                 self._error('frame exceeds maximum size')
             else:
-                self._expected = HEADER_SIZE + size
+                self._expected = HEADER_SIZE + size + CRC_SIZE
         return None
 
     def read_frame(self) -> Optional[Frame]:

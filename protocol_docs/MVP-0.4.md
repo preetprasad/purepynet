@@ -1,5 +1,7 @@
 # MVP 0.4 — Tier 1.4: Simulated MAC addresses
 
+Historical specification: for the current CRC-protected wire format see [MVP 0.5](MVP-0.5.md). These versions are not wire-compatible.
+
 Python 3.9+, standard library only. This educational application-layer simulation uses the operating system's TCP/IP stack; it does not send Ethernet frames or change real network-interface MAC addresses. Both endpoints must use MVP 0.4; there is no version negotiation or fallback.
 
 ## Wire format

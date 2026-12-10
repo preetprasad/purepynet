@@ -3,9 +3,10 @@ import io
 import socket
 import threading
 import unittest
+import zlib
 from unittest.mock import patch
 
-from protocol_utils import MAX_MESSAGE_BYTES, HEADER_SIZE, DEFAULT_CLIENT_MAC, DEFAULT_SERVER_MAC, FrameReader, ProtocolError, encode_frame
+from protocol_utils import MAX_MESSAGE_BYTES, HEADER_SIZE, CRC_SIZE, DEFAULT_CLIENT_MAC, DEFAULT_SERVER_MAC, FrameReader, ProtocolError, encode_frame
 from purepynet_client import exchange, exchange_many
 from purepynet_server import create_listener, serve_one
 
@@ -14,7 +15,9 @@ ADDRESSES = DEFAULT_SERVER_MAC + DEFAULT_CLIENT_MAC
 
 
 def raw_frame(length, payload):
-    return b'~' + length.to_bytes(4, 'big') + ADDRESSES + payload + b'~'
+    body = length.to_bytes(4, 'big') + ADDRESSES + payload
+    body += zlib.crc32(body).to_bytes(4, 'big')
+    return b'~' + body.replace(b'}', b'}\x5d').replace(b'~', b'}\x5e') + b'~'
 
 
 class TCPTests(unittest.TestCase):
@@ -179,8 +182,8 @@ class FramingTests(unittest.TestCase):
         return FrameReader(peer, recover=recover), peer
 
     def test_wire_vectors(self):
-        self.assertEqual(encode_frame('Hello'), bytes.fromhex('7e0000000502000000000102000000000248656c6c6f7e'))
-        self.assertEqual(encode_frame(''), bytes.fromhex('7e000000000200000000010200000000027e'))
+        self.assertEqual(encode_frame('Hello'), bytes.fromhex('7e0000000502000000000102000000000248656c6c6fce301e917e'))
+        self.assertEqual(encode_frame(''), bytes.fromhex('7e0000000002000000000102000000000205311e597e'))
         self.assertEqual(encode_frame('x' * MAX_MESSAGE_BYTES)[:5], bytes.fromhex('7e00010000'))
 
     def test_all_single_split_positions(self):
@@ -227,7 +230,7 @@ class FramingTests(unittest.TestCase):
 
 
     def test_escaped_header_and_payload_vectors(self):
-        self.assertEqual(encode_frame('~}'), bytes.fromhex('7e000000020200000000010200000000027d5e7d5d7e'))
+        self.assertEqual(encode_frame('~}'), bytes.fromhex('7e000000020200000000010200000000027d5e7d5de72124d87e'))
         for size, escaped in [(125, '7d5d'), (126, '7d5e'), (32000, '7d5d00'), (32256, '7d5e00')]:
             with self.subTest(size=size):
                 wire = encode_frame('x' * size)
@@ -243,7 +246,8 @@ class FramingTests(unittest.TestCase):
     def test_worst_case_stuffing(self):
         message = '~}' * (MAX_MESSAGE_BYTES // 2)
         wire = encode_frame(message)
-        self.assertEqual(len(wire), 2 * MAX_MESSAGE_BYTES + HEADER_SIZE + 2)
+        self.assertGreaterEqual(len(wire), 2 * MAX_MESSAGE_BYTES + HEADER_SIZE + CRC_SIZE + 2)
+        self.assertLessEqual(len(wire), 2 * MAX_MESSAGE_BYTES + HEADER_SIZE + 2 * CRC_SIZE + 2)
         reader, _ = self.reader([wire[i:i+4096] for i in range(0, len(wire), 4096)])
         self.assertEqual(reader.read_message(), message)
 
@@ -289,7 +293,7 @@ class FramingTests(unittest.TestCase):
                                 [b'x'*4096]*64 + [encode_frame('ok')], recover=True)
         self.assertEqual(reader.read_message(), 'ok')
         self.assertEqual(reader.errors, 1)
-        self.assertLessEqual(len(reader._body), MAX_MESSAGE_BYTES + HEADER_SIZE)
+        self.assertLessEqual(len(reader._body), MAX_MESSAGE_BYTES + HEADER_SIZE + CRC_SIZE)
 
     def test_random_chunking(self):
         import random
