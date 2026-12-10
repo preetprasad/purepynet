@@ -1,5 +1,7 @@
 # MVP 0.3 — Tier 1.3: Byte stuffing and resynchronisation
 
+Historical specification. For the current addressed wire protocol, see [MVP 0.4](MVP-0.4.md).
+
 Python 3.9+, standard library only. This is an educational application-layer simulation over the operating system's TCP/IP stack, not a physical or Ethernet implementation. It replaces the MVP 0.2 wire format; both peers must upgrade. No negotiation or fallback is provided.
 
 ## Wire format
