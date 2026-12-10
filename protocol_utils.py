@@ -77,11 +77,14 @@ class Frame:
     destination: bytes
     source: bytes
     message: str
+    payload: Optional[bytes] = None
 
 
 def encode_frame(message: str, *, source: bytes = DEFAULT_CLIENT_MAC,
-                 destination: bytes = DEFAULT_SERVER_MAC) -> bytes:
-    payload = encode_ascii(message)
+                 destination: bytes = DEFAULT_SERVER_MAC, binary: bool = False) -> bytes:
+    payload = message if binary else encode_ascii(message)
+    if not isinstance(payload, bytes) or len(payload) > MAX_MESSAGE_BYTES:
+        raise ValueError("invalid frame payload")
     validate_mac(source)
     validate_mac(destination)
     if source == destination:
@@ -107,9 +110,10 @@ class FrameReader:
     A truncated candidate at EOF is terminal in either mode.
     """
 
-    def __init__(self, connection: socket.socket, *, recover: bool = False):
+    def __init__(self, connection: socket.socket, *, recover: bool = False, binary: bool = False):
         self._connection = connection
         self._recover = recover
+        self._binary = binary
         self._chunk = b''
         self._offset = 0
         self._eof = False
@@ -162,7 +166,8 @@ class FrameReader:
                             error_type=ChecksumError)
                 return None
             try:
-                message = self._body[HEADER_SIZE:-CRC_SIZE].decode('ascii')
+                payload = bytes(self._body[HEADER_SIZE:-CRC_SIZE])
+                message = '' if self._binary else payload.decode('ascii')
             except UnicodeDecodeError:
                 self._error('frame contains non-ASCII payload', boundary=True)
                 return None
@@ -177,7 +182,7 @@ class FrameReader:
                 self._error(str(exc), boundary=True)
                 return None
             self._reset()
-            return Frame(destination, source, message)
+            return Frame(destination, source, message, payload if self._binary else None)
 
         if self._discard:
             return None
