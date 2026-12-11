@@ -3,6 +3,7 @@
 import argparse
 import socket
 import sys
+import time
 
 from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, FrameReader, encode_frame, DEFAULT_SERVER_MAC, format_mac, parse_mac, validate_mac
 
@@ -20,7 +21,7 @@ def create_listener(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> socke
 
 
 def handle_connection(connection: socket.socket, timeout: float = DEFAULT_TIMEOUT, *,
-                      server_mac: bytes = DEFAULT_SERVER_MAC) -> None:
+                      server_mac: bytes = DEFAULT_SERVER_MAC, metrics=None) -> None:
     validate_mac(server_mac)
     connection.settimeout(timeout)
     reader = FrameReader(connection, recover=True)
@@ -39,9 +40,14 @@ def handle_connection(connection: socket.socket, timeout: float = DEFAULT_TIMEOU
             elif frame.source != client_mac:
                 filtered += 1
                 continue
+            started = time.monotonic()
             connection.sendall(encode_frame(frame.message, source=server_mac,
                                             destination=client_mac))
+            if metrics is not None:
+                metrics.echoed(time.monotonic() - started)
     finally:
+        if metrics is not None:
+            metrics.discarded(filtered, reader.checksum_errors, reader.errors)
         if filtered:
             print(f'Filtered {filtered} address-mismatched frame(s)', file=sys.stderr)
         if reader.checksum_errors:
