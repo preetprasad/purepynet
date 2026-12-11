@@ -1,0 +1,7 @@
+# MVP 4.2 — Predictive Load Adjustment (Tier 9.5)
+
+`PredictivePool` wraps the existing logical load balancer. Each call to `tick()` closes one equal-duration observation interval. Successful submissions count as arrivals, including those already processed. The bounded history stores the last `window` arrival counts. Forecast is the ceiling of the arithmetic mean plus the positive average first difference; with one observation it is that observation. Integer arithmetic implements the statistic without utility imports, following the Tier 8–12 constraint.
+
+Target workers = ceiling((forecast + pending requests) / capacity), clamped to 1..maximum. Capacity is requests per worker per interval. A resize occurs only when all queues are empty; otherwise the target is reported but the current pool is retained. This avoids dropping or reordering queued requests. Clients can remap after resize. Consumers must obtain the current pool rather than retain a stale reference. No real threads are created. The caller controls interval duration and request processing; direct pool submissions bypass arrival accounting. The controller is single-threaded, has no cooldown or probabilistic guarantees, and its history is not included in the existing checkpoint format (the underlying pool is compatible). A sustained nonempty queue can defer scaling indefinitely.
+
+Run `python3 predictive_load.py` and `python3 -m unittest discover -s tests -v`.

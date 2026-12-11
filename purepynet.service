@@ -1,0 +1,18 @@
+[Unit]
+Description=PurePyNet concurrent echo server
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/purepynet
+ExecStart=/usr/bin/python3 /opt/purepynet/concurrent_server.py --config /etc/purepynet/server.json
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+LogsDirectory=purepynet
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

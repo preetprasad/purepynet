@@ -1,0 +1,5 @@
+# MVP 2.9 — Tier 7.3: Configuration and daemonization
+
+The concurrent echo server accepts `--config server.example.json`. JSON keys are host, port, workers, timeout, mac, log_level, log_file and metrics. Missing keys retain previous defaults; explicit CLI options override file values. Unknown or duplicate keys and invalid types are rejected. Configuration is limited to 64 KiB. MAC uses the existing parser. No wire changes.
+
+SIGINT and SIGTERM request orderly shutdown, closing accepted sockets and exporting final metrics if enabled. On Linux, the supplied purepynet.service delegates background execution and restart to systemd rather than implementing double-fork daemonization. Install source under /opt/purepynet and configuration under /etc/purepynet/server.json, install the unit under /etc/systemd/system, then use systemctl daemon-reload and systemctl enable --now purepynet. The unit runs with a dynamic unprivileged user and read-only filesystem; omit log_file to use the journal. No privileged installation is performed by the code. The unit has not been tested under a running systemd instance.
