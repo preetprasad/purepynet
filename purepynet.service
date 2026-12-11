@@ -10,6 +10,7 @@ ExecStart=/usr/bin/python3 /opt/purepynet/concurrent_server.py --config /etc/pur
 Restart=on-failure
 NoNewPrivileges=yes
 PrivateTmp=yes
+LogsDirectory=purepynet
 ProtectSystem=strict
 ProtectHome=yes
 

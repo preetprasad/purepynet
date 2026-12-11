@@ -1,0 +1,3 @@
+# MVP 3.0 — Tier 7.4: CLI admin console
+
+Run `python3 concurrent_server.py --admin-console --log-level INFO` in a trusted local terminal. Commands: `clients` lists admitted connections with monotonically increasing IDs and peer addresses; `kick ID` shuts down the selected socket; `stats` returns aggregate metrics; `logs` returns the last 100 server log records (each capped at 2048 characters); `quit` or EOF requests orderly shutdown. No network administration endpoint is exposed. The console uses local stdin and stdout, and is opt-in. It is not a remote or systemd administration interface. Client removal occurs on worker exit, so a kicked client may briefly remain listed. No wire format changes. Existing metrics export still requires --metrics.
