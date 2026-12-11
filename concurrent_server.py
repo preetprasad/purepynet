@@ -11,7 +11,7 @@ from purepynet_server import create_listener, handle_connection
 from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, DEFAULT_SERVER_MAC, parse_mac
 
 
-def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFAULT_SERVER_MAC, metrics=None):
+def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFAULT_SERVER_MAC, metrics=None, admin=None):
     """Own accepted sockets until shutdown; caller owns listener and stop event."""
     if type(workers) is not int or not 1 <= workers <= 256 or not 0 < timeout < float('inf'):
         raise ValueError('invalid worker count or timeout')
@@ -21,7 +21,8 @@ def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFA
     previous = listener.gettimeout()
     listener.settimeout(0.1)
 
-    def run(conn):
+    def run(conn, address):
+        ident = admin.add(conn, address) if admin is not None else None
         failed = False
         if metrics is not None:
             metrics.opened()
@@ -36,6 +37,8 @@ def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFA
             if metrics is not None:
                 metrics.closed(failed)
             LOGGER.info('connection_close failed=%s', failed)
+            if admin is not None:
+                admin.remove(ident)
             with lock:
                 active.pop(threading.current_thread(), None)
                 slots.release()
@@ -45,7 +48,7 @@ def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFA
             if not slots.acquire(timeout=0.1):
                 continue
             try:
-                conn, _ = listener.accept()
+                conn, address = listener.accept()
             except socket.timeout:
                 slots.release()
                 continue
@@ -56,7 +59,7 @@ def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFA
                 conn.close()
                 slots.release()
                 break
-            thread = threading.Thread(target=run, args=(conn,))
+            thread = threading.Thread(target=run, args=(conn, address))
             with lock:
                 active[thread] = conn
                 try:
@@ -89,6 +92,7 @@ def main(argv=None):
     parser.add_argument('--mac', type=parse_mac, default=DEFAULT_SERVER_MAC)
     parser.add_argument('--log-level', choices=('DEBUG', 'INFO', 'WARNING', 'ERROR'), default='ERROR')
     parser.add_argument('--log-file')
+    parser.add_argument('--admin-console', action='store_true', help='enable local stdin administration')
     parser.add_argument('--metrics', action='store_true', help='print final JSON metrics on shutdown')
     preliminary, _ = parser.parse_known_args(argv)
     if preliminary.config:
@@ -101,8 +105,15 @@ def main(argv=None):
         parser.error('invalid port, workers or timeout')
     logging.basicConfig(level=getattr(logging, args.log_level), filename=args.log_file,
                         format='%(asctime)s %(levelname)s %(message)s')
-    metrics = ServerMetrics() if args.metrics else None
+    metrics = ServerMetrics() if args.metrics or args.admin_console else None
     stop = threading.Event()
+    admin = None
+    if args.admin_console:
+        from admin_console import AdminState, Console
+        admin = AdminState(metrics)
+        LOGGER.addHandler(admin)
+        old_level = LOGGER.level
+        LOGGER.setLevel(logging.INFO)
     previous = {}
     if threading.current_thread() is threading.main_thread():
         for sig in (signal.SIGINT, signal.SIGTERM):
@@ -110,12 +121,17 @@ def main(argv=None):
     try:
         with create_listener(args.host, args.port) as listener:
             print('Listening on %s:%s' % listener.getsockname(), flush=True)
-            serve(listener, stop, workers=args.workers, timeout=args.timeout, server_mac=args.mac, metrics=metrics)
+            if admin is not None:
+                threading.Thread(target=Console(admin, stop).cmdloop, daemon=True).start()
+            serve(listener, stop, workers=args.workers, timeout=args.timeout, server_mac=args.mac, metrics=metrics, admin=admin)
     except KeyboardInterrupt:
         return 0
     finally:
         for sig, handler in previous.items():
             signal.signal(sig, handler)
+        if admin is not None:
+            LOGGER.removeHandler(admin)
+            LOGGER.setLevel(old_level)
         if args.metrics:
             print(json.dumps(metrics.snapshot(), sort_keys=True), flush=True)
     return 0
