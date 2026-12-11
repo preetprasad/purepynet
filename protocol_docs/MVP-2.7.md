@@ -1,0 +1,3 @@
+# MVP 2.7 — Tier 7.1 Concurrency
+
+Run `python concurrent_server.py --host 127.0.0.1 --port 8080 --workers 8` and use the existing `purepynet_client.py`. The original sequential server is unchanged. Each accepted connection has its own thread and existing CRC/MAC frame reader. A bounded semaphore limits accepted active connections; excess connections wait in the OS listen backlog, not an unbounded Python queue. Socket inactivity timeout defaults to five seconds. The caller owns the listener and stop event; shutdown interrupts active sockets and joins workers. No wire-format changes. Shared application-layer services are not made thread-safe by this echo server. No throughput guarantees or production hardening are implied.
