@@ -1,0 +1,9 @@
+/var/log/purepynet/server.log {
+    daily
+    rotate 7
+    compress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}

@@ -1,0 +1,1 @@
+{"host":"127.0.0.1","port":5000,"workers":8,"timeout":5,"log_level":"INFO","log_file":"/var/log/purepynet/server.log","metrics":true}
