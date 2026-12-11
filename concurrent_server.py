@@ -4,6 +4,8 @@ import json
 import logging
 from server_metrics import ServerMetrics, LOGGER
 import socket
+import signal
+from server_config import load_config
 import threading
 from purepynet_server import create_listener, handle_connection
 from protocol_utils import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_TIMEOUT, DEFAULT_SERVER_MAC, parse_mac
@@ -79,6 +81,7 @@ def serve(listener, stop, *, workers=8, timeout=DEFAULT_TIMEOUT, server_mac=DEFA
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config', help='JSON configuration file')
     parser.add_argument('--host', default=DEFAULT_HOST)
     parser.add_argument('--port', type=int, default=DEFAULT_PORT)
     parser.add_argument('--workers', type=int, default=8)
@@ -87,6 +90,12 @@ def main(argv=None):
     parser.add_argument('--log-level', choices=('DEBUG', 'INFO', 'WARNING', 'ERROR'), default='ERROR')
     parser.add_argument('--log-file')
     parser.add_argument('--metrics', action='store_true', help='print final JSON metrics on shutdown')
+    preliminary, _ = parser.parse_known_args(argv)
+    if preliminary.config:
+        try:
+            parser.set_defaults(**load_config(preliminary.config))
+        except (OSError, ValueError, TypeError, argparse.ArgumentTypeError) as exc:
+            parser.error(str(exc))
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535 or not 1 <= args.workers <= 256 or not 0 < args.timeout < float('inf'):
         parser.error('invalid port, workers or timeout')
@@ -94,6 +103,10 @@ def main(argv=None):
                         format='%(asctime)s %(levelname)s %(message)s')
     metrics = ServerMetrics() if args.metrics else None
     stop = threading.Event()
+    previous = {}
+    if threading.current_thread() is threading.main_thread():
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            previous[sig] = signal.signal(sig, lambda *_: stop.set())
     try:
         with create_listener(args.host, args.port) as listener:
             print('Listening on %s:%s' % listener.getsockname(), flush=True)
@@ -101,6 +114,8 @@ def main(argv=None):
     except KeyboardInterrupt:
         return 0
     finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
         if args.metrics:
             print(json.dumps(metrics.snapshot(), sort_keys=True), flush=True)
     return 0
