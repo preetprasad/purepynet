@@ -1,0 +1,5 @@
+# MVP 5.9 — Tier 12.5: AI-less routing optimization
+
+AdaptiveRouting extends the IPv4 routing table with deterministic integer EWMA cost (initial 100, weight 1/4, failure sample 1000). Longest prefix remains mandatory; metric plus learned cost ranks equal-prefix routes, with stable input-order ties. Failed attempts use bounded exponential delay (1000 ticks maximum); success resets the failure streak. Each delivery tries distinct candidates, at most eight, forwarding original ingress bytes so TTL is decremented once per attempt. Feedback is supplied by a simulation callback, not measured from live sockets. The demo compares a fixed primary with fallback against learned ordering under persistent primary failure. No exploration or automatic recovery probing is provided; a previously failed path may remain unused. No delivery deduplication is implied; callback failure must mean no delivery for safe retries. No new dependencies or changes to existing APIs.
+
+Run `python adaptive_routing.py` and `python -m unittest discover -s tests -q`.
