@@ -1,0 +1,5 @@
+# MVP 7.1 — Stream retransmission timers (proposed extension)
+
+TimedStream wraps the existing StreamEndpoint without changing its wire format or manual retransmission API. Simulation ticks drive independent outstanding-frame timers. The first unambiguous RTT sample initializes SRTT and RTTVAR; subsequent samples use 1/8 and 1/4 smoothing, respectively, with variation updated first. RTO is rounded upward and clamped to configurable bounds. Retransmissions double their own timeout up to the maximum; Karn's rule excludes ambiguous RTT samples. Valid ACKs cancel timers, duplicate ACKs do not update estimates, and close cancels outstanding work. Retry exhaustion fails the entire ordered stream rather than silently skipping missing data.
+
+This is an educational per-frame timer design inspired by RFC 6298, not a TCP implementation. No congestion control, authenticated ACKs, or real-time socket integration is introduced. Callbacks are expected not to raise; the simulation is single-threaded. Existing XOR encoding is not secure. Run `python stream_timers.py` and `python -m unittest discover -s tests`.
