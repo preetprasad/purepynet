@@ -1,0 +1,13 @@
+# MVP 6.9 — Dynamic link-state routing (proposed extension)
+
+The saved roadmap calls for a link-state graph, deterministic shortest paths and convergence. `dynamic_routing.py` implements these without external dependencies or changes to the existing IPv4/adaptive routing modules.
+
+`LinkState.add(name)` adds a router; `set_link(a,b,cost)` installs a symmetric positive integer metric (None removes the edge). `shortest(source)` computes Dijkstra paths using a linear minimum scan, with lexicographic full-path tie breaking independent of insertion order. Positive metrics ensure a settled path cannot improve later. Unreachable nodes are omitted. Complexity: O(V² + E) graph operations, excluding path tuple copying and comparison; stored paths may take O(V²) space per source.
+
+`RoutedNetwork` wraps `Topology` and shares its `Simulation`. Use `add_node(name, receive)`, `connect(a,b,cost=1, **link_parameters)`, `set_link(a,b,online)` and `set_cost(a,b,cost)` to mutate the graph. A change schedules atomic recomputation of all tables after a configurable convergence delay (default 3 ticks); a subsequent change cancels and reschedules that event. Before convergence the prior tables remain installed. `route(source,destination)` returns (cost, path) or None; `table(source)` returns destination -> (next hop, cost). Physical link state changes immediately. Do not mutate the wrapped topology directly; the adapter does not observe such changes.
+
+`send(source,destination,payload,hops=32)` submits a logical envelope: one byte source ID, one byte destination ID, one byte remaining hop budget, then 1..65532 payload bytes. Up to 256 nodes, IDs assigned in registration order. Each forwarding hop uses its currently installed next hop, decrements budget, and transmits through the actual topology link. Receiver callback takes (original source name, payload). A local send delivers immediately. A False result means immediate rejection, not end-to-end acknowledgement. Counters record accepted deliveries and explicit forwarding/parse drops; packets invalidated while in flight by the underlying topology are not counted as explicit drops. Hop budget limits transient loops. Link queueing and serialization include the three-byte envelope.
+
+This is a centralized educational link-state model, not OSPF/IS-IS: no distributed advertisements, sequence aging, authentication, asynchronous per-router convergence, IP/Ethernet wire integration, or automatic cost inference. Actual routed IP stack integration belongs to 7.0. All-pairs recomputation favors clarity over scaling. No real interfaces are touched.
+
+Run `python dynamic_routing.py` for failure/recovery demo; `python -m unittest discover -s tests` for regression suite.
