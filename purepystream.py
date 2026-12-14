@@ -64,8 +64,12 @@ class StreamEndpoint:
     def retransmit(self):
         return tuple(self._pending.values())
 
-    def receive(self, wire):
-        """Return (ordered chunks, ACK or None); ACKs never generate ACKs."""
+    def receive(self, wire, *, right_edge=None):
+        """Return (ordered chunks, ACK or None); optional exclusive receive edge.
+
+        The flow-control adapter uses an absolute edge to retain application
+        backpressure even after the contiguous receive frontier advances.
+        """
         layer, header, payload, nested = unwrap(wire)
         if layer != LAYER or nested or len(header) != 6:
             raise ValueError('invalid PPS envelope')
@@ -83,7 +87,8 @@ class StreamEndpoint:
         if mode:
             data = _expand(data)
         seq = unwrap_sequence(seq, self._receive)
-        if seq < 0 or seq >= self._receive+self.window:
+        if (seq < 0 or seq >= self._receive+self.window or
+                (right_edge is not None and seq >= right_edge)):
             return (), None
         ack = wrap(LAYER, b'\x01\x00'+header[2:], b'')
         if seq < self._receive:
