@@ -3,9 +3,11 @@ from dataclasses import dataclass
 from custom_protocol import wrap, unwrap
 from purepystream import LAYER, MAX_SEQ
 from stream_timers import TimedStream
+from stream_sequence import MOD
 
 MAX_WINDOW = 256
 MAX_RANGES = 128
+MAX_ABSOLUTE = (1 << 64) - 1
 
 
 @dataclass(frozen=True)
@@ -13,19 +15,22 @@ class AckRanges:
     """All sequences below frontier, plus canonical inclusive disjoint ranges."""
     frontier: int
     ranges: tuple = ()
+    extended: bool = False
 
     def __post_init__(self):
-        if type(self.frontier) is not int or not 0 <= self.frontier <= MAX_SEQ+1:
+        if type(self.frontier) is not int or not 0 <= self.frontier <= (MAX_ABSOLUTE if self.extended else MOD):
             raise ValueError('invalid frontier')
         if type(self.ranges) is not tuple or len(self.ranges) > MAX_RANGES:
             raise ValueError('too many or invalid ranges')
+        if self.extended and self.frontier <= MOD and not any(isinstance(p, tuple) and len(p) == 2 and type(p[1]) is int and p[1] >= MOD for p in self.ranges):
+            raise ValueError("unnecessary extended ACK")
         previous = self.frontier-1
         for pair in self.ranges:
             if type(pair) is not tuple or len(pair) != 2:
                 raise ValueError('invalid range')
             lo, hi = pair
             if (type(lo) is not int or type(hi) is not int or
-                    not previous+1 < lo <= hi <= min(MAX_SEQ, self.frontier+MAX_WINDOW-1)):
+                    not previous+1 < lo <= hi <= min(MAX_ABSOLUTE if self.extended else MAX_SEQ, self.frontier+MAX_WINDOW-1)):
                 raise ValueError('noncanonical or out-of-window range')
             previous = hi
 
@@ -34,7 +39,7 @@ class AckRanges:
         # Only used with a bounded receiver buffer; reject excess input early.
         values = set()
         for seq in sequences:
-            if (type(seq) is not int or not frontier < seq <= min(MAX_SEQ, frontier+MAX_WINDOW-1)):
+            if (type(seq) is not int or not frontier < seq <= min(MAX_ABSOLUTE, frontier+MAX_WINDOW-1)):
                 raise ValueError('invalid buffered sequence')
             values.add(seq)
         ranges = []
@@ -43,14 +48,15 @@ class AckRanges:
                 ranges[-1] = (ranges[-1][0], seq)
             else:
                 ranges.append((seq, seq))
-        return cls(frontier, tuple(ranges))
+        return cls(frontier, tuple(ranges), frontier > MOD or any(hi >= MOD for _, hi in ranges))
 
     def covers(self, seq):
         return 0 <= seq < self.frontier or any(lo <= seq <= hi for lo, hi in self.ranges)
 
     def encode(self):
-        header = b'\x02\x00'+self.frontier.to_bytes(8, 'big')
-        payload = b''.join(lo.to_bytes(4, 'big')+hi.to_bytes(4, 'big') for lo, hi in self.ranges)
+        header = bytes((2, int(self.extended)))+self.frontier.to_bytes(8, 'big')
+        width = 8 if self.extended else 4
+        payload = b''.join(lo.to_bytes(width, 'big')+hi.to_bytes(width, 'big') for lo, hi in self.ranges)
         return wrap(LAYER, header, payload)
 
     @classmethod
@@ -59,12 +65,13 @@ class AckRanges:
 
     @classmethod
     def _decode(cls, layer, header, payload, nested):
-        if (layer != LAYER or nested or len(header) != 10 or header[:2] != b'\x02\x00'
-                or len(payload) % 8 or len(payload) > MAX_RANGES*8):
+        width = 8 if header[:2] == b'\x02\x01' else 4
+        if (layer != LAYER or nested or len(header) != 10 or header[:2] not in (b'\x02\x00', b'\x02\x01')
+                or len(payload) % (2*width) or len(payload) > MAX_RANGES*2*width):
             raise ValueError('invalid selective ACK envelope')
         return cls(int.from_bytes(header[2:], 'big'), tuple(
-            (int.from_bytes(payload[i:i+4], 'big'), int.from_bytes(payload[i+4:i+8], 'big'))
-            for i in range(0, len(payload), 8)))
+            (int.from_bytes(payload[i:i+width], 'big'), int.from_bytes(payload[i+width:i+2*width], 'big'))
+            for i in range(0, len(payload), 2*width)), width == 8)
 
 
 class SelectiveStream(TimedStream):

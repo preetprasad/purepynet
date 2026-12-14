@@ -3,6 +3,7 @@ from fractions import Fraction
 from custom_protocol import unwrap
 from purepystream import StreamEndpoint
 from simulation import Simulation
+from stream_sequence import unwrap_sequence
 
 
 class RTO:
@@ -51,7 +52,7 @@ class TimedStream:
         if self.closed:
             raise RuntimeError('stream closed')
         wire = self.endpoint.send(data)
-        seq = int.from_bytes(unwrap(wire)[1][2:], 'big')
+        seq = self.endpoint._send - 1
         delay = self.rto.value
         token = self.sim.schedule(delay, self._timeout, seq)
         self.pending[seq] = (wire, self.sim.now, delay, 0, token)
@@ -76,7 +77,7 @@ class TimedStream:
         chunks, ack = self.endpoint.receive(wire)  # validate before touching timers
         header = unwrap(wire)[1]
         if header[0] == 1:
-            seq = int.from_bytes(header[2:], 'big')
+            seq = unwrap_sequence(int.from_bytes(header[2:], 'big'), self.endpoint._send)
             entry = self.pending.pop(seq, None)
             if entry is not None:
                 _, start, _, count, token = entry
