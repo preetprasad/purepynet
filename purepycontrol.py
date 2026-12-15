@@ -57,6 +57,9 @@ class ControlServer:
         seq, data = self.codec.decode(wire, 0)
         if seq <= self.sequence:
             raise PermissionError('replayed or stale request')
+        return self._handle_decoded(seq, data)
+
+    def _handle_decoded(self, seq, data):
         cmd = data.get('command')
         if cmd == 'status' and set(data) == {'command'}:
             result = {'ok': True, 'enabled': self.enabled, 'routes': len(self.table.routes)}
