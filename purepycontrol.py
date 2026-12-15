@@ -1,6 +1,7 @@
 """Tier 10.3: authenticated logical administrative datagrams."""
 import hmac
 import json
+from parser_budget import ParserBudget
 from custom_protocol import wrap, unwrap
 from routing import Route, RoutingTable
 
@@ -40,7 +41,7 @@ class ControlCodec:
         body, tag = payload[:-32], payload[-32:]
         if not hmac.compare_digest(tag, hmac.digest(self.key, b'PPC1' + header + body, 'sha256')):
             raise PermissionError('invalid authentication tag')
-        data = json.loads(body.decode('ascii'), object_pairs_hook=_unique)
+        data = ParserBudget(max_bytes=LIMIT).loads(body, encoding="ascii", object_pairs_hook=_unique)
         if not isinstance(data, dict):
             raise ValueError('expected object')
         return int.from_bytes(header[17:], 'big'), data
