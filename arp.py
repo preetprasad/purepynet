@@ -46,14 +46,15 @@ class ARPPacket:
 class ARPHost:
     """Single-interface host; caller supplies an on-link next hop implicitly."""
     def __init__(self, net, name, port, ip, mac, receive, *, aging=300,
-                 retry=20, attempts=3, capacity=64, queue_limit=64):
-        if not individual(mac) or not callable(receive):
+                 retry=20, attempts=3, capacity=64, queue_limit=64, transit=None):
+        if not individual(mac) or not callable(receive) or (transit is not None and not callable(transit)):
             raise ValueError('invalid interface')
         if any(type(x) is not int or x <= 0 for x in (aging, retry, attempts, capacity, queue_limit)):
             raise ValueError('invalid limits')
         self.net, self.name, self.port = net, name, port
         self.ip, self.mac = str(IPv4Address(ip)), mac
         self.receive = receive
+        self.transit = transit
         self.aging, self.retry, self.attempts = aging, retry, attempts
         self.capacity, self.queue_limit = capacity, queue_limit
         self._cache, self._pending = {}, {}
@@ -80,6 +81,21 @@ class ARPHost:
         addr = IPv4Address(ip)
         if addr.is_multicast or addr.is_unspecified or ip == '255.255.255.255' or ip == self.ip:
             raise ValueError('only remote unicast supported')
+        return self.send_via(packet, ip)
+
+    def send_via(self, packet, next_hop):
+        """Resolve an explicit on-link IPv4 next hop without rewriting IP addresses.
+
+        An interface with a transit callback may transmit forwarded packets.
+        Ordinary hosts retain the local-source restriction.
+        """
+        raw = packet.encode()
+        if (self.transit is None and packet.source != self.ip) or len(raw) > 1500:
+            raise ValueError('invalid source or MTU')
+        addr = IPv4Address(next_hop)
+        ip = str(addr)
+        if addr.is_multicast or addr.is_unspecified or ip in ('255.255.255.255', self.ip):
+            raise ValueError('invalid next hop')
         mac = self.cache().get(ip)
         if mac is not None:
             return self._emit(mac, 0x0800, raw)
@@ -142,9 +158,13 @@ class ARPHost:
                     self._learn(p.sender_ip, p.sender_mac)
             elif frame.ethertype == 0x0800 and frame.destination == self.mac:
                 length = int.from_bytes(frame.payload[2:4], 'big')
+                if self.transit is not None and len(frame.payload) not in (length, max(46, length)):
+                    raise ValueError('invalid IPv4 Ethernet payload length')
                 packet = IPv4Packet.decode(frame.payload[:length])
                 if packet.destination == self.ip:
                     self.receive(packet)
+                elif self.transit is not None:
+                    self.transit(packet)
         except ValueError:
             self.invalid += 1
 

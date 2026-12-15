@@ -1,5 +1,6 @@
 """Tier 10.2: deterministic reliable datagrams; educational XOR, not secure."""
 from custom_protocol import wrap, unwrap
+from stream_sequence import MOD, unwrap_sequence
 
 LAYER = 42
 MAX_CHUNK = 1024
@@ -49,15 +50,13 @@ class StreamEndpoint:
     def send(self, data):
         if not isinstance(data, bytes) or not 1 <= len(data) <= MAX_CHUNK:
             raise ValueError('invalid chunk')
-        if self._send > MAX_SEQ:
-            raise OverflowError('sequence exhausted')
         # Bound sequence span, not just number of unacknowledged packets.
         if self._pending and self._send-min(self._pending) >= self.window:
             raise BufferError('send window full')
         seq = self._send
         packed = _rle(data)
         mode = int(len(packed) < len(data))
-        wire = wrap(LAYER, bytes((0,mode))+seq.to_bytes(4,'big'), self._xor(packed if mode else data, seq))
+        wire = wrap(LAYER, bytes((0,mode))+(seq % MOD).to_bytes(4,'big'), self._xor(packed if mode else data, seq % MOD))
         self._pending[seq] = wire
         self._send += 1
         return wire
@@ -65,15 +64,20 @@ class StreamEndpoint:
     def retransmit(self):
         return tuple(self._pending.values())
 
-    def receive(self, wire):
-        """Return (ordered chunks, ACK or None); ACKs never generate ACKs."""
+    def receive(self, wire, *, right_edge=None):
+        """Return (ordered chunks, ACK or None); optional exclusive receive edge.
+
+        The flow-control adapter uses an absolute edge to retain application
+        backpressure even after the contiguous receive frontier advances.
+        """
         layer, header, payload, nested = unwrap(wire)
         if layer != LAYER or nested or len(header) != 6:
             raise ValueError('invalid PPS envelope')
         kind, mode = header[:2]
         seq = int.from_bytes(header[2:], 'big')
         if kind == 1:
-            if mode or payload or seq >= self._send:
+            seq = unwrap_sequence(seq, self._send)
+            if mode or payload or not 0 <= seq < self._send:
                 raise ValueError('invalid ACK')
             self._pending.pop(seq, None)
             return (), None
@@ -82,7 +86,9 @@ class StreamEndpoint:
         data = self._xor(payload, seq)
         if mode:
             data = _expand(data)
-        if seq >= self._receive+self.window:
+        seq = unwrap_sequence(seq, self._receive)
+        if (seq < 0 or seq >= self._receive+self.window or
+                (right_edge is not None and seq >= right_edge)):
             return (), None
         ack = wrap(LAYER, b'\x01\x00'+header[2:], b'')
         if seq < self._receive:
