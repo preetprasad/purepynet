@@ -16,11 +16,11 @@ def require(condition, message):
         raise AssertionError(message)
 
 
-def scenario(topology, restart, delivery):
+def scenario(topology, restart, delivery, *, trace=None):
     """Try one destructive take, change leaders and retry the same request."""
     if topology not in CUTS or restart not in RESTARTS or delivery not in DELIVERIES:
         raise ValueError('unknown scenario')
-    q = ReplicatedQueue()
+    q = ReplicatedQueue(trace=trace)
     c = q.cluster
     clock = Simulation()
     events = []
@@ -30,7 +30,16 @@ def scenario(topology, restart, delivery):
     q.submit(0, b'a'*16, *first)
     q.submit(0, b'b'*16, 'bob', b'second')
 
+    def stamp():
+        if trace is not None:
+            trace.at(clock.now)
+
     def record(event):
+        stamp()
+        if trace is not None:
+            related = event in ('request_dropped', 'reply_dropped', 'original_reply',
+                                'retry_confirmed', 'unconfirmed', 'stale_destination')
+            trace.emit('client' if related else 'scenario', event, key if related else None)
         events.append((clock.now, event))
 
     def links(heal):
@@ -43,6 +52,7 @@ def scenario(topology, restart, delivery):
         record('original_reply')
 
     def attempt():
+        stamp()
         if delivery == 'lost_request':
             record('request_dropped')
             return
@@ -74,11 +84,13 @@ def scenario(topology, restart, delivery):
         record('visibility_checked')
 
     def failover():
+        stamp()
         require(c.elect(1), 'replacement election failed')
         require(q.take(1, key, 0) == first, 'retry lost original result')
         record('retry_confirmed')
 
     def recover():
+        stamp()
         if restart == 'leader':
             q.restart(0)
         q.sync(1)
@@ -97,6 +109,7 @@ def scenario(topology, restart, delivery):
     clock.schedule(7, links, True)
     clock.schedule(8, recover)
     clock.run()
+    stamp()
 
     require(q.take(1, b'c'*16, 0) == ('bob', b'second'), 'FIFO or duplicate error')
     require(q.take(1, b'd'*16, 0) is None, 'unexpected remaining work')

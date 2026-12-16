@@ -1,5 +1,6 @@
 """MVP 8.9: deterministic queue operations over the existing Cluster simulator."""
 from consensus import Cluster
+from structured_trace import Trace
 from load_balancer import LoadBalancer
 
 
@@ -8,7 +9,8 @@ class Unconfirmed(RuntimeError):
 
 
 class _Replica:
-    def __init__(self, workers):
+    def __init__(self, workers, trace, member):
+        self.trace, self.member = trace, member
         self.pool = LoadBalancer(workers)
         self.applied = 0
         self.results = {}
@@ -17,7 +19,8 @@ class _Replica:
         while self.applied < node.commit:
             _, wire = node.log[self.applied]
             key, op = wire[:16], wire[16:]
-            if key not in self.results:
+            duplicate = key in self.results
+            if not duplicate:
                 if op[:1] == b'S':
                     end = 3 + int.from_bytes(op[1:3], 'big')
                     result = self.pool.submit(op[3:end].decode('utf8'), op[end:])
@@ -29,14 +32,20 @@ class _Replica:
             elif self.results[key][0] != wire:
                 raise RuntimeError('conflicting committed request')
             self.applied += 1
+            if self.trace is not None:
+                self.trace.emit('replica', 'duplicate' if duplicate else 'applied',
+                                key, self.member, self.applied)
 
 
 class ReplicatedQueue:
     """Single-threaded simulation. Use cluster for elections and connectivity only."""
-    def __init__(self, size=3, workers=1):
+    def __init__(self, size=3, workers=1, *, trace=None):
+        if trace is not None and not isinstance(trace, Trace):
+            raise TypeError('expected Trace')
+        self._trace = trace
         self.cluster = Cluster(size)
         self._workers = workers
-        self._copies = [_Replica(workers) for _ in self.cluster.nodes]
+        self._copies = [_Replica(workers, trace, i) for i in range(size)]
 
     def submit(self, leader, key, client, payload):
         if not isinstance(client, str) or not client or not isinstance(payload, bytes):
@@ -60,7 +69,7 @@ class ReplicatedQueue:
         node = self.cluster._node(member)
         if member in self.cluster.online:
             raise ValueError('stop member before restart')
-        fresh = _Replica(self._workers)
+        fresh = _Replica(self._workers, self._trace, member)
         fresh.advance(node)
         self._copies[member] = fresh
         self.cluster.set_online(member, True)
@@ -73,6 +82,9 @@ class ReplicatedQueue:
     def _request(self, leader, key, op):
         if type(key) is not bytes or len(key) != 16:
             raise ValueError('expected a unique 16-byte request ID')
+        self.cluster._node(leader)
+        if self._trace is not None:
+            self._trace.emit('queue', 'submit' if op[:1] == b'S' else 'take', key, leader)
         node = self.cluster._leader(leader)
         wire = key + op
         replica = self._copies[leader]
@@ -81,6 +93,8 @@ class ReplicatedQueue:
             original, result = replica.results[key]
             if original != wire:
                 raise ValueError('request ID reused')
+            if self._trace is not None:
+                self._trace.emit('queue', 'cached', key, leader)
             return result
 
         # A new leader needs a current-term entry to commit an inherited suffix.
@@ -92,10 +106,13 @@ class ReplicatedQueue:
                     raise ValueError('request ID reused')
                 retry = term == node.term
         if retry:
-            self.sync(leader)
+            self.cluster.replicate(leader)
         else:
             self.cluster.append(leader, wire)
-            self._apply()
+        if self._trace is not None:
+            status = 'committed' if node.commit == len(node.log) else 'pending'
+            self._trace.emit('consensus', status, key, leader, node.commit)
+        self._apply()
         if key not in replica.results:
             raise Unconfirmed('commit unknown')
         return replica.results[key][1]
