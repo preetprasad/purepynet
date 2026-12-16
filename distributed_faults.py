@@ -4,6 +4,7 @@ import json
 
 from replicated_queue import ReplicatedQueue, Unconfirmed
 from simulation import Simulation
+from simulation_metrics import measure_case
 
 
 CUTS = {'connected': (), 'partial': (2,), 'isolated': (1, 2)}
@@ -16,10 +17,13 @@ def require(condition, message):
         raise AssertionError(message)
 
 
-def scenario(topology, restart, delivery, *, trace=None):
+def scenario(topology, restart, delivery, *, trace=None, metrics=False):
     """Try one destructive take, change leaders and retry the same request."""
     if topology not in CUTS or restart not in RESTARTS or delivery not in DELIVERIES:
         raise ValueError('unknown scenario')
+    if type(metrics) is not bool:
+        raise ValueError("metrics must be boolean")
+    sent_at = 2
     q = ReplicatedQueue(trace=trace)
     c = q.cluster
     clock = Simulation()
@@ -97,7 +101,7 @@ def scenario(topology, restart, delivery, *, trace=None):
         record('synchronized')
 
     clock.schedule(1, links, False)
-    clock.schedule(10 if delivery == 'late_request' else 2, attempt)
+    clock.schedule(sent_at + 8 if delivery == 'late_request' else sent_at, attempt)
     clock.schedule(3, check_visibility)
     if restart != 'none':
         member = 0 if restart == 'leader' else 2
@@ -117,7 +121,10 @@ def scenario(topology, restart, delivery, *, trace=None):
         require(c.committed(member) == c.committed(1), 'replica log divergence')
         require(q.pending(member) == (5, (0,)), 'replica state divergence')
     record('drained')
-    return dict(topology=topology, restart=restart, delivery=delivery, events=events)
+    report = dict(topology=topology, restart=restart, delivery=delivery, events=events)
+    if metrics:
+        report['metrics'] = measure_case(events, sent_at).snapshot()
+    return report
 
 
 def matrix():
