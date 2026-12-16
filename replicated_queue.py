@@ -55,6 +55,16 @@ class ReplicatedQueue:
         for copy, node in zip(self._copies, self.cluster.nodes):
             copy.advance(node)
 
+    def restart(self, member):
+        """Rebuild an offline application's queues and results from retained consensus state."""
+        node = self.cluster._node(member)
+        if member in self.cluster.online:
+            raise ValueError('stop member before restart')
+        fresh = _Replica(self._workers)
+        fresh.advance(node)
+        self._copies[member] = fresh
+        self.cluster.set_online(member, True)
+
     def sync(self, leader):
         index = self.cluster.replicate(leader)
         self._apply()
