@@ -1,0 +1,1950 @@
+{
+    "cases": [
+        {
+            "offered_bytes": 120640,
+            "profile": "light",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 94,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0638297872340425,
+                            "offered": 94,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 78,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.1666666666666667,
+                            "offered": 78,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 82,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0609756097560976,
+                            "offered": 82,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 120640,
+                    "drain_ticks": 0,
+                    "drops": 0,
+                    "metrics": {
+                        "completed": 254,
+                        "completed_per_tick": 0.49609375,
+                        "counters": {
+                            "attempts": 254,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 512,
+                        "latency_ticks": {
+                            "bins": [
+                                234,
+                                16,
+                                4,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 3,
+                            "mean": 1.094488188976378,
+                            "p50_range": [
+                                0,
+                                1
+                            ],
+                            "p99_range": [
+                                3,
+                                3
+                            ],
+                            "sum": 278
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            45632,
+                            38272,
+                            36736
+                        ],
+                        "bytes_per_tick": 235.625,
+                        "packets": [
+                            94,
+                            78,
+                            82
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 94,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0638297872340425,
+                            "offered": 94,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 78,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.1538461538461537,
+                            "offered": 78,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 82,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0731707317073171,
+                            "offered": 82,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 120640,
+                    "drain_ticks": 0,
+                    "drops": 0,
+                    "metrics": {
+                        "completed": 254,
+                        "completed_per_tick": 0.49609375,
+                        "counters": {
+                            "attempts": 254,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 512,
+                        "latency_ticks": {
+                            "bins": [
+                                233,
+                                18,
+                                3,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 3,
+                            "mean": 1.094488188976378,
+                            "p50_range": [
+                                0,
+                                1
+                            ],
+                            "p99_range": [
+                                3,
+                                3
+                            ],
+                            "sum": 278
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            45632,
+                            38272,
+                            36736
+                        ],
+                        "bytes_per_tick": 235.625,
+                        "packets": [
+                            94,
+                            78,
+                            82
+                        ]
+                    }
+                }
+            },
+            "seed": 1,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": 0,
+                "drops": 0,
+                "window_bytes_per_tick": 0.0
+            },
+            "workload_sha256": "e0f3535a1be76b6fdab72e53d75bc321afe14eb6d4a9039f113e1ec2461012c9"
+        },
+        {
+            "offered_bytes": 117312,
+            "profile": "light",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 86,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.1046511627906976,
+                            "offered": 86,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 81,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0617283950617284,
+                            "offered": 81,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 87,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0344827586206897,
+                            "offered": 87,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 117312,
+                    "drain_ticks": 0,
+                    "drops": 0,
+                    "metrics": {
+                        "completed": 254,
+                        "completed_per_tick": 0.49609375,
+                        "counters": {
+                            "attempts": 254,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 512,
+                        "latency_ticks": {
+                            "bins": [
+                                242,
+                                9,
+                                3,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 4,
+                            "mean": 1.0669291338582678,
+                            "p50_range": [
+                                0,
+                                1
+                            ],
+                            "p99_range": [
+                                3,
+                                4
+                            ],
+                            "sum": 271
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            39360,
+                            41344,
+                            36608
+                        ],
+                        "bytes_per_tick": 229.125,
+                        "packets": [
+                            86,
+                            81,
+                            87
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 86,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0813953488372092,
+                            "offered": 86,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 81,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0987654320987654,
+                            "offered": 81,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 87,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0344827586206897,
+                            "offered": 87,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 117312,
+                    "drain_ticks": 0,
+                    "drops": 0,
+                    "metrics": {
+                        "completed": 254,
+                        "completed_per_tick": 0.49609375,
+                        "counters": {
+                            "attempts": 254,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 512,
+                        "latency_ticks": {
+                            "bins": [
+                                241,
+                                8,
+                                5,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 3,
+                            "mean": 1.0708661417322836,
+                            "p50_range": [
+                                0,
+                                1
+                            ],
+                            "p99_range": [
+                                3,
+                                3
+                            ],
+                            "sum": 272
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            39360,
+                            41344,
+                            36608
+                        ],
+                        "bytes_per_tick": 229.125,
+                        "packets": [
+                            86,
+                            81,
+                            87
+                        ]
+                    }
+                }
+            },
+            "seed": 42,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": 0,
+                "drops": 0,
+                "window_bytes_per_tick": 0.0
+            },
+            "workload_sha256": "cafda0e035f053f2b866b64b646759b5305a71e6fdd25f81f82c218a292c1064"
+        },
+        {
+            "offered_bytes": 130240,
+            "profile": "light",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 84,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.1071428571428572,
+                            "offered": 84,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 88,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.2159090909090908,
+                            "offered": 88,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 107,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.1775700934579438,
+                            "offered": 107,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 130240,
+                    "drain_ticks": 0,
+                    "drops": 0,
+                    "metrics": {
+                        "completed": 279,
+                        "completed_per_tick": 0.544921875,
+                        "counters": {
+                            "attempts": 279,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 512,
+                        "latency_ticks": {
+                            "bins": [
+                                246,
+                                22,
+                                11,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 4,
+                            "mean": 1.168458781362007,
+                            "p50_range": [
+                                0,
+                                1
+                            ],
+                            "p99_range": [
+                                3,
+                                4
+                            ],
+                            "sum": 326
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            40192,
+                            41472,
+                            48576
+                        ],
+                        "bytes_per_tick": 254.375,
+                        "packets": [
+                            84,
+                            88,
+                            107
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 84,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.0952380952380953,
+                            "offered": 84,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 88,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.1931818181818181,
+                            "offered": 88,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 107,
+                            "early_drops": 0,
+                            "marks": 0,
+                            "mean_ticks": 1.2149532710280373,
+                            "offered": 107,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 130240,
+                    "drain_ticks": 0,
+                    "drops": 0,
+                    "metrics": {
+                        "completed": 279,
+                        "completed_per_tick": 0.544921875,
+                        "counters": {
+                            "attempts": 279,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 512,
+                        "latency_ticks": {
+                            "bins": [
+                                246,
+                                22,
+                                11,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 4,
+                            "mean": 1.1720430107526882,
+                            "p50_range": [
+                                0,
+                                1
+                            ],
+                            "p99_range": [
+                                3,
+                                4
+                            ],
+                            "sum": 327
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            40192,
+                            41472,
+                            48576
+                        ],
+                        "bytes_per_tick": 254.375,
+                        "packets": [
+                            84,
+                            88,
+                            107
+                        ]
+                    }
+                }
+            },
+            "seed": 2026,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": 0,
+                "drops": 0,
+                "window_bytes_per_tick": 0.0
+            },
+            "workload_sha256": "f5a24d8b33e34a9307ef553917b3763b35d85f7e3068425f769f0186b054113b"
+        },
+        {
+            "offered_bytes": 240576,
+            "profile": "burst",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 165,
+                            "early_drops": 23,
+                            "marks": 17,
+                            "mean_ticks": 22.87272727272727,
+                            "offered": 188,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 143,
+                            "early_drops": 19,
+                            "marks": 28,
+                            "mean_ticks": 16.692307692307693,
+                            "offered": 162,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 139,
+                            "early_drops": 23,
+                            "marks": 22,
+                            "mean_ticks": 15.453237410071942,
+                            "offered": 162,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 212608,
+                    "drain_ticks": 7,
+                    "drops": 65,
+                    "metrics": {
+                        "completed": 447,
+                        "completed_per_tick": 0.861271676300578,
+                        "counters": {
+                            "attempts": 512,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 519,
+                        "latency_ticks": {
+                            "bins": [
+                                15,
+                                7,
+                                22,
+                                42,
+                                113,
+                                205,
+                                43,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 49,
+                            "mean": 18.588366890380314,
+                            "p50_range": [
+                                17,
+                                32
+                            ],
+                            "p99_range": [
+                                33,
+                                49
+                            ],
+                            "sum": 8309
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            78528,
+                            68480,
+                            62656
+                        ],
+                        "bytes_per_tick": 409.5,
+                        "packets": [
+                            161,
+                            142,
+                            138
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 168,
+                            "early_drops": 20,
+                            "marks": 21,
+                            "mean_ticks": 8.767857142857142,
+                            "offered": 188,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 146,
+                            "early_drops": 16,
+                            "marks": 28,
+                            "mean_ticks": 15.643835616438356,
+                            "offered": 162,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 139,
+                            "early_drops": 23,
+                            "marks": 20,
+                            "mean_ticks": 32.10071942446043,
+                            "offered": 162,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 215936,
+                    "drain_ticks": 8,
+                    "drops": 59,
+                    "metrics": {
+                        "completed": 453,
+                        "completed_per_tick": 0.8711538461538462,
+                        "counters": {
+                            "attempts": 512,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 520,
+                        "latency_ticks": {
+                            "bins": [
+                                11,
+                                19,
+                                28,
+                                73,
+                                99,
+                                172,
+                                51,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 63,
+                            "mean": 18.143487858719645,
+                            "p50_range": [
+                                9,
+                                16
+                            ],
+                            "p99_range": [
+                                33,
+                                63
+                            ],
+                            "sum": 8219
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            81920,
+                            69312,
+                            61312
+                        ],
+                        "bytes_per_tick": 415.125,
+                        "packets": [
+                            168,
+                            146,
+                            132
+                        ]
+                    }
+                }
+            },
+            "seed": 1,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": 3328,
+                "drops": -6,
+                "window_bytes_per_tick": 5.625
+            },
+            "workload_sha256": "e90124be656c6fef8270a31c8e92a71cd23c5e9d6fb63ffdaa51089143c7b40d"
+        },
+        {
+            "offered_bytes": 236160,
+            "profile": "burst",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 151,
+                            "early_drops": 19,
+                            "marks": 22,
+                            "mean_ticks": 15.85430463576159,
+                            "offered": 170,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 158,
+                            "early_drops": 23,
+                            "marks": 14,
+                            "mean_ticks": 17.272151898734176,
+                            "offered": 181,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 148,
+                            "early_drops": 13,
+                            "marks": 13,
+                            "mean_ticks": 18.0,
+                            "offered": 161,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 208128,
+                    "drain_ticks": 7,
+                    "drops": 55,
+                    "metrics": {
+                        "completed": 457,
+                        "completed_per_tick": 0.8805394990366089,
+                        "counters": {
+                            "attempts": 512,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 519,
+                        "latency_ticks": {
+                            "bins": [
+                                9,
+                                13,
+                                26,
+                                63,
+                                120,
+                                196,
+                                30,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 50,
+                            "mean": 17.039387308533918,
+                            "p50_range": [
+                                9,
+                                16
+                            ],
+                            "p99_range": [
+                                33,
+                                50
+                            ],
+                            "sum": 7787
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            64320,
+                            73856,
+                            66112
+                        ],
+                        "bytes_per_tick": 399.0,
+                        "packets": [
+                            151,
+                            156,
+                            145
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 152,
+                            "early_drops": 18,
+                            "marks": 24,
+                            "mean_ticks": 6.421052631578948,
+                            "offered": 170,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 160,
+                            "early_drops": 21,
+                            "marks": 11,
+                            "mean_ticks": 15.68125,
+                            "offered": 181,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 149,
+                            "early_drops": 12,
+                            "marks": 12,
+                            "mean_ticks": 27.691275167785236,
+                            "offered": 161,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 209728,
+                    "drain_ticks": 7,
+                    "drops": 51,
+                    "metrics": {
+                        "completed": 461,
+                        "completed_per_tick": 0.8882466281310212,
+                        "counters": {
+                            "attempts": 512,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 519,
+                        "latency_ticks": {
+                            "bins": [
+                                13,
+                                20,
+                                46,
+                                76,
+                                90,
+                                184,
+                                32,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 53,
+                            "mean": 16.509761388286336,
+                            "p50_range": [
+                                9,
+                                16
+                            ],
+                            "p99_range": [
+                                33,
+                                53
+                            ],
+                            "sum": 7611
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            64384,
+                            76160,
+                            65600
+                        ],
+                        "bytes_per_tick": 402.625,
+                        "packets": [
+                            152,
+                            160,
+                            143
+                        ]
+                    }
+                }
+            },
+            "seed": 42,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": 1600,
+                "drops": -4,
+                "window_bytes_per_tick": 3.625
+            },
+            "workload_sha256": "dbad0f886580ad14c58dcd164bf4b045343206d423cc5039f002c73e75dcfec8"
+        },
+        {
+            "offered_bytes": 243136,
+            "profile": "burst",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 147,
+                            "early_drops": 25,
+                            "marks": 16,
+                            "mean_ticks": 15.448979591836734,
+                            "offered": 172,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 159,
+                            "early_drops": 16,
+                            "marks": 18,
+                            "mean_ticks": 15.641509433962264,
+                            "offered": 175,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 147,
+                            "early_drops": 18,
+                            "marks": 15,
+                            "mean_ticks": 20.761904761904763,
+                            "offered": 165,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 217664,
+                    "drain_ticks": 8,
+                    "drops": 59,
+                    "metrics": {
+                        "completed": 453,
+                        "completed_per_tick": 0.8711538461538462,
+                        "counters": {
+                            "attempts": 512,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 520,
+                        "latency_ticks": {
+                            "bins": [
+                                14,
+                                15,
+                                21,
+                                47,
+                                117,
+                                213,
+                                26,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 47,
+                            "mean": 17.240618101545255,
+                            "p50_range": [
+                                17,
+                                32
+                            ],
+                            "p99_range": [
+                                33,
+                                47
+                            ],
+                            "sum": 7810
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            62080,
+                            75392,
+                            76544
+                        ],
+                        "bytes_per_tick": 418.0,
+                        "packets": [
+                            140,
+                            159,
+                            147
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 146,
+                            "early_drops": 26,
+                            "marks": 18,
+                            "mean_ticks": 7.6506849315068495,
+                            "offered": 172,
+                            "priority": 0,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 158,
+                            "early_drops": 17,
+                            "marks": 22,
+                            "mean_ticks": 12.544303797468354,
+                            "offered": 175,
+                            "priority": 1,
+                            "tail_drops": 0
+                        },
+                        {
+                            "delivered": 145,
+                            "early_drops": 20,
+                            "marks": 14,
+                            "mean_ticks": 33.13793103448276,
+                            "offered": 165,
+                            "priority": 2,
+                            "tail_drops": 0
+                        }
+                    ],
+                    "delivered_bytes": 215680,
+                    "drain_ticks": 9,
+                    "drops": 63,
+                    "metrics": {
+                        "completed": 449,
+                        "completed_per_tick": 0.8618042226487524,
+                        "counters": {
+                            "attempts": 512,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 521,
+                        "latency_ticks": {
+                            "bins": [
+                                11,
+                                34,
+                                32,
+                                63,
+                                110,
+                                141,
+                                58,
+                                0,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 57,
+                            "mean": 17.603563474387528,
+                            "p50_range": [
+                                9,
+                                16
+                            ],
+                            "p99_range": [
+                                33,
+                                57
+                            ],
+                            "sum": 7904
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            64896,
+                            73792,
+                            73536
+                        ],
+                        "bytes_per_tick": 414.5,
+                        "packets": [
+                            146,
+                            156,
+                            139
+                        ]
+                    }
+                }
+            },
+            "seed": 2026,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": -1984,
+                "drops": 4,
+                "window_bytes_per_tick": -3.5
+            },
+            "workload_sha256": "aade6c5e77acdab5c97f8ce832740b32c77a58e5e773641194c819c1e609cc1b"
+        },
+        {
+            "offered_bytes": 476928,
+            "profile": "saturated",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 166,
+                            "early_drops": 164,
+                            "marks": 143,
+                            "mean_ticks": 58.63253012048193,
+                            "offered": 365,
+                            "priority": 0,
+                            "tail_drops": 35
+                        },
+                        {
+                            "delivered": 154,
+                            "early_drops": 146,
+                            "marks": 136,
+                            "mean_ticks": 12.818181818181818,
+                            "offered": 325,
+                            "priority": 1,
+                            "tail_drops": 25
+                        },
+                        {
+                            "delivered": 156,
+                            "early_drops": 155,
+                            "marks": 142,
+                            "mean_ticks": 20.141025641025642,
+                            "offered": 334,
+                            "priority": 2,
+                            "tail_drops": 23
+                        }
+                    ],
+                    "delivered_bytes": 217536,
+                    "drain_ticks": 29,
+                    "drops": 548,
+                    "metrics": {
+                        "completed": 476,
+                        "completed_per_tick": 0.8798521256931608,
+                        "counters": {
+                            "attempts": 1024,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 541,
+                        "latency_ticks": {
+                            "bins": [
+                                13,
+                                16,
+                                23,
+                                58,
+                                84,
+                                83,
+                                137,
+                                62,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 92,
+                            "mean": 31.195378151260503,
+                            "p50_range": [
+                                17,
+                                32
+                            ],
+                            "p99_range": [
+                                65,
+                                92
+                            ],
+                            "sum": 14849
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            74496,
+                            64320,
+                            67904
+                        ],
+                        "bytes_per_tick": 403.75,
+                        "packets": [
+                            149,
+                            152,
+                            146
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 166,
+                            "early_drops": 172,
+                            "marks": 147,
+                            "mean_ticks": 6.397590361445783,
+                            "offered": 365,
+                            "priority": 0,
+                            "tail_drops": 27
+                        },
+                        {
+                            "delivered": 162,
+                            "early_drops": 150,
+                            "marks": 144,
+                            "mean_ticks": 14.493827160493828,
+                            "offered": 325,
+                            "priority": 1,
+                            "tail_drops": 13
+                        },
+                        {
+                            "delivered": 157,
+                            "early_drops": 155,
+                            "marks": 139,
+                            "mean_ticks": 73.27388535031847,
+                            "offered": 334,
+                            "priority": 2,
+                            "tail_drops": 22
+                        }
+                    ],
+                    "delivered_bytes": 223744,
+                    "drain_ticks": 34,
+                    "drops": 539,
+                    "metrics": {
+                        "completed": 485,
+                        "completed_per_tick": 0.8882783882783882,
+                        "counters": {
+                            "attempts": 1024,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 546,
+                        "latency_ticks": {
+                            "bins": [
+                                45,
+                                59,
+                                79,
+                                39,
+                                46,
+                                35,
+                                62,
+                                120,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 112,
+                            "mean": 30.750515463917527,
+                            "p50_range": [
+                                9,
+                                16
+                            ],
+                            "p99_range": [
+                                65,
+                                112
+                            ],
+                            "sum": 14914
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            81216,
+                            68736,
+                            59328
+                        ],
+                        "bytes_per_tick": 408.75,
+                        "packets": [
+                            165,
+                            162,
+                            129
+                        ]
+                    }
+                }
+            },
+            "seed": 1,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": 6208,
+                "drops": -9,
+                "window_bytes_per_tick": 5.0
+            },
+            "workload_sha256": "39884fd264234aa12463a31908f87cde714209629bfcd2ca46cff8416c3993b7"
+        },
+        {
+            "offered_bytes": 472576,
+            "profile": "saturated",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 149,
+                            "early_drops": 140,
+                            "marks": 132,
+                            "mean_ticks": 14.221476510067115,
+                            "offered": 334,
+                            "priority": 0,
+                            "tail_drops": 45
+                        },
+                        {
+                            "delivered": 153,
+                            "early_drops": 131,
+                            "marks": 143,
+                            "mean_ticks": 20.03921568627451,
+                            "offered": 334,
+                            "priority": 1,
+                            "tail_drops": 50
+                        },
+                        {
+                            "delivered": 182,
+                            "early_drops": 136,
+                            "marks": 169,
+                            "mean_ticks": 56.642857142857146,
+                            "offered": 356,
+                            "priority": 2,
+                            "tail_drops": 38
+                        }
+                    ],
+                    "delivered_bytes": 220544,
+                    "drain_ticks": 30,
+                    "drops": 540,
+                    "metrics": {
+                        "completed": 484,
+                        "completed_per_tick": 0.8929889298892989,
+                        "counters": {
+                            "attempts": 1024,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 542,
+                        "latency_ticks": {
+                            "bins": [
+                                11,
+                                15,
+                                23,
+                                37,
+                                85,
+                                128,
+                                115,
+                                70,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 93,
+                            "mean": 32.01239669421488,
+                            "p50_range": [
+                                17,
+                                32
+                            ],
+                            "p99_range": [
+                                65,
+                                93
+                            ],
+                            "sum": 15494
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            64128,
+                            69440,
+                            75200
+                        ],
+                        "bytes_per_tick": 407.75,
+                        "packets": [
+                            146,
+                            152,
+                            159
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 147,
+                            "early_drops": 147,
+                            "marks": 131,
+                            "mean_ticks": 2.9863945578231292,
+                            "offered": 334,
+                            "priority": 0,
+                            "tail_drops": 40
+                        },
+                        {
+                            "delivered": 152,
+                            "early_drops": 143,
+                            "marks": 141,
+                            "mean_ticks": 6.822368421052632,
+                            "offered": 334,
+                            "priority": 1,
+                            "tail_drops": 39
+                        },
+                        {
+                            "delivered": 186,
+                            "early_drops": 137,
+                            "marks": 172,
+                            "mean_ticks": 74.99462365591398,
+                            "offered": 356,
+                            "priority": 2,
+                            "tail_drops": 33
+                        }
+                    ],
+                    "delivered_bytes": 219712,
+                    "drain_ticks": 29,
+                    "drops": 539,
+                    "metrics": {
+                        "completed": 485,
+                        "completed_per_tick": 0.8964879852125693,
+                        "counters": {
+                            "attempts": 1024,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 541,
+                        "latency_ticks": {
+                            "bins": [
+                                65,
+                                63,
+                                90,
+                                41,
+                                17,
+                                27,
+                                42,
+                                140,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 122,
+                            "mean": 31.804123711340207,
+                            "p50_range": [
+                                5,
+                                8
+                            ],
+                            "p99_range": [
+                                65,
+                                122
+                            ],
+                            "sum": 15425
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            62912,
+                            70272,
+                            76672
+                        ],
+                        "bytes_per_tick": 409.875,
+                        "packets": [
+                            146,
+                            152,
+                            158
+                        ]
+                    }
+                }
+            },
+            "seed": 42,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": -832,
+                "drops": -1,
+                "window_bytes_per_tick": 2.125
+            },
+            "workload_sha256": "87fd39816be08fe38345bf86c98b373bd8f0df56893f404896971c3d0cb179eb"
+        },
+        {
+            "offered_bytes": 479424,
+            "profile": "saturated",
+            "runs": {
+                "equal": {
+                    "classes": [
+                        {
+                            "delivered": 170,
+                            "early_drops": 134,
+                            "marks": 154,
+                            "mean_ticks": 25.611764705882354,
+                            "offered": 350,
+                            "priority": 0,
+                            "tail_drops": 46
+                        },
+                        {
+                            "delivered": 150,
+                            "early_drops": 145,
+                            "marks": 139,
+                            "mean_ticks": 25.573333333333334,
+                            "offered": 336,
+                            "priority": 1,
+                            "tail_drops": 41
+                        },
+                        {
+                            "delivered": 159,
+                            "early_drops": 141,
+                            "marks": 141,
+                            "mean_ticks": 45.490566037735846,
+                            "offered": 338,
+                            "priority": 2,
+                            "tail_drops": 38
+                        }
+                    ],
+                    "delivered_bytes": 221952,
+                    "drain_ticks": 34,
+                    "drops": 545,
+                    "metrics": {
+                        "completed": 479,
+                        "completed_per_tick": 0.8772893772893773,
+                        "counters": {
+                            "attempts": 1024,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 546,
+                        "latency_ticks": {
+                            "bins": [
+                                1,
+                                3,
+                                8,
+                                13,
+                                73,
+                                173,
+                                181,
+                                27,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 79,
+                            "mean": 32.19832985386221,
+                            "p50_range": [
+                                17,
+                                32
+                            ],
+                            "p99_range": [
+                                65,
+                                79
+                            ],
+                            "sum": 15423
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            69248,
+                            68288,
+                            69376
+                        ],
+                        "bytes_per_tick": 404.125,
+                        "packets": [
+                            163,
+                            145,
+                            143
+                        ]
+                    }
+                },
+                "weighted": {
+                    "classes": [
+                        {
+                            "delivered": 169,
+                            "early_drops": 144,
+                            "marks": 152,
+                            "mean_ticks": 3.1420118343195265,
+                            "offered": 350,
+                            "priority": 0,
+                            "tail_drops": 37
+                        },
+                        {
+                            "delivered": 150,
+                            "early_drops": 152,
+                            "marks": 137,
+                            "mean_ticks": 6.246666666666667,
+                            "offered": 336,
+                            "priority": 1,
+                            "tail_drops": 34
+                        },
+                        {
+                            "delivered": 162,
+                            "early_drops": 138,
+                            "marks": 140,
+                            "mean_ticks": 85.82098765432099,
+                            "offered": 338,
+                            "priority": 2,
+                            "tail_drops": 38
+                        }
+                    ],
+                    "delivered_bytes": 218880,
+                    "drain_ticks": 35,
+                    "drops": 543,
+                    "metrics": {
+                        "completed": 481,
+                        "completed_per_tick": 0.8793418647166362,
+                        "counters": {
+                            "attempts": 1024,
+                            "duplicate_replies": 0,
+                            "reply_dropped": 0,
+                            "request_dropped": 0,
+                            "retries": 0,
+                            "stale_destination": 0,
+                            "unconfirmed": 0
+                        },
+                        "elapsed_ticks": 547,
+                        "latency_ticks": {
+                            "bins": [
+                                50,
+                                77,
+                                90,
+                                67,
+                                29,
+                                13,
+                                16,
+                                139,
+                                0,
+                                0
+                            ],
+                            "bounds": [
+                                1,
+                                2,
+                                4,
+                                8,
+                                16,
+                                32,
+                                64,
+                                128,
+                                256
+                            ],
+                            "maximum": 127,
+                            "mean": 31.956340956340956,
+                            "p50_range": [
+                                5,
+                                8
+                            ],
+                            "p99_range": [
+                                65,
+                                127
+                            ],
+                            "sum": 15371
+                        }
+                    },
+                    "window": {
+                        "bytes": [
+                            70400,
+                            70400,
+                            63104
+                        ],
+                        "bytes_per_tick": 398.25,
+                        "packets": [
+                            168,
+                            149,
+                            135
+                        ]
+                    }
+                }
+            },
+            "seed": 2026,
+            "ticks": 512,
+            "weighted_minus_equal": {
+                "delivered_bytes": -3072,
+                "drops": -2,
+                "window_bytes_per_tick": -5.875
+            },
+            "workload_sha256": "ff7e33097f38d8ab8173269a4c554dcbfa2e2e12f9bbd32b5668930ad8532f1a"
+        }
+    ],
+    "generator": "xorshift32-v1",
+    "link": {
+        "burst": 1024,
+        "capacity": 32,
+        "mark_threshold": 24,
+        "quantum": 256,
+        "rate": 512
+    },
+    "policies": {
+        "equal": [
+            1,
+            1,
+            1
+        ],
+        "weighted": [
+            4,
+            2,
+            1
+        ]
+    },
+    "version": 1,
+    "weighted_minus_equal_summary": {
+        "burst": {
+            "delivered_bytes": {
+                "max": 3328,
+                "mean": 981.3333333333334,
+                "min": -1984
+            },
+            "drops": {
+                "max": 4,
+                "mean": -2,
+                "min": -6
+            },
+            "window_bytes_per_tick": {
+                "max": 5.625,
+                "mean": 1.9166666666666667,
+                "min": -3.5
+            }
+        },
+        "light": {
+            "delivered_bytes": {
+                "max": 0,
+                "mean": 0,
+                "min": 0
+            },
+            "drops": {
+                "max": 0,
+                "mean": 0,
+                "min": 0
+            },
+            "window_bytes_per_tick": {
+                "max": 0.0,
+                "mean": 0.0,
+                "min": 0.0
+            }
+        },
+        "saturated": {
+            "delivered_bytes": {
+                "max": 6208,
+                "mean": 768,
+                "min": -3072
+            },
+            "drops": {
+                "max": -1,
+                "mean": -4,
+                "min": -9
+            },
+            "window_bytes_per_tick": {
+                "max": 5.0,
+                "mean": 0.4166666666666667,
+                "min": -5.875
+            }
+        }
+    }
+}
