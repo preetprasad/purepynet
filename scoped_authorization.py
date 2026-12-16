@@ -68,14 +68,15 @@ class ScopedControlServer(ControlServer):
     derive identity from request data. Policy and credential updates are local,
     synchronous and must be serialized with request handling.
     """
-    def __init__(self, credentials, credential_id, session, policy):
+    def __init__(self, credentials, credential_id, session, policy, *, retry_capacity=0):
         if not isinstance(credentials, CredentialStore) or not isinstance(policy, AuthorizationPolicy):
             raise TypeError('CredentialStore and AuthorizationPolicy required')
         self._credentials, self._credential_id, self._policy = credentials, credential_id, policy
-        super().__init__(ControlCodec(credentials.resolve(credential_id), session))
+        super().__init__(ControlCodec(credentials.resolve(credential_id), session),
+                         retry_capacity=retry_capacity)
         self.closed = False
 
-    def handle(self, wire):
+    def _authenticate(self, wire):
         if self.closed:
             raise CredentialError('control session closed')
         try:
@@ -84,19 +85,17 @@ class ScopedControlServer(ControlServer):
         except CredentialError:
             self.closed = True
             raise
-        seq, data = self.codec.decode(wire, 0)
-        if seq <= self.sequence:
-            raise PermissionError('replayed or stale request')
-        # Consume authenticated sequence before validation/authorization. A denied
-        # request must not become executable if a later policy change grants it.
-        self.sequence = seq
+        return super()._authenticate(wire)
+
+    def _authorize(self, data, seq):
+        # Consume new sequences even on denial. Retries must never lower the watermark.
+        self.sequence = max(self.sequence, seq)
         try:
             grant = Grant.from_request(data)
         except (ValueError, TypeError) as exc:
             raise AuthorizationError('command not permitted') from exc
         if not self._policy.allows(self._credential_id, grant):
             raise AuthorizationError('command not permitted')
-        return self._handle_decoded(seq, data)
 
 
 if __name__ == '__main__':
