@@ -1,6 +1,7 @@
 """Tier 5.4: translate a shared section/string mapping between JSON, INI and XML."""
 import configparser
 import json
+from parser_budget import ParserBudget
 import re
 from enum import IntEnum
 from xml.etree import ElementTree as ET
@@ -73,7 +74,7 @@ def decode(wire):
     text = wire[1:].decode('utf-8')
     try:
         if format == Format.JSON:
-            data = json.loads(text, object_pairs_hook=_pairs)
+            data = ParserBudget(max_bytes=MAX_PAYLOAD).loads(wire[1:], object_pairs_hook=_pairs)
         elif format == Format.INI:
             if re.search(r'^\s*\[DEFAULT\]', text, re.M):
                 raise ValueError('defaults unsupported')

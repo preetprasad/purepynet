@@ -40,29 +40,36 @@ class EnergyLink:
                 self.energy += wake
             self._idle = 0
             self.state = 'idle'
-            # Weighted round robin; wait for tokens for the selected head.
-            # This avoids starving large packets behind small ones.
-            for offset in range(len(self._schedule)):
-                slot = (self._cursor + offset) % len(self._schedule)
-                priority = self._schedule[slot]
-                queue = self._queues[priority]
-                if queue:
-                    payload = queue[0]
-                    if len(payload) > self._tokens:
-                        break
-                    queue.pop(0)
-                    self._cursor = (slot + 1) % len(self._schedule)
-                    self._tokens -= len(payload)
-                    self.state = 'active'
-                    self.energy += active + per_byte * len(payload)
-                    self.sent += 1
-                    self.sent_bytes += len(payload)
-                    return priority, payload
+            selected = self._take_ready()
+            if selected is not None:
+                priority, payload = selected
+                self._tokens -= len(payload)
+                self.state = 'active'
+                self.energy += active + per_byte * len(payload)
+                self.sent += 1
+                self.sent_bytes += len(payload)
+                return priority, payload
             self.energy += idle
         else:
             self._idle += 1
             self.state = 'sleep' if self._idle >= self.idle_ticks else 'idle'
             self.energy += sleep if self.state == 'sleep' else idle
+        return None
+
+    def _take_ready(self):
+        # Weighted round robin; wait for tokens for the selected head.
+        # This avoids starving large packets behind small ones.
+        for offset in range(len(self._schedule)):
+            slot = (self._cursor + offset) % len(self._schedule)
+            priority = self._schedule[slot]
+            queue = self._queues[priority]
+            if queue:
+                payload = queue[0]
+                if len(payload) > self._tokens:
+                    break
+                queue.pop(0)
+                self._cursor = (slot + 1) % len(self._schedule)
+                return priority, payload
         return None
 
     def stats(self):

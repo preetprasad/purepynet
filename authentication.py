@@ -1,5 +1,6 @@
 """Tier 6.4: bounded application accounts and role-based authorization."""
 import json
+from parser_budget import ParserBudget
 import re
 import secrets
 import hashlib
@@ -61,7 +62,7 @@ class AuthenticationService:
         try:
             if not isinstance(wire, bytes) or not 1 <= len(wire) <= MAX_FRAME:
                 raise ValueError()
-            data = json.loads(wire.decode('utf-8'), object_pairs_hook=unique)
+            data = ParserBudget(max_bytes=MAX_FRAME).loads(wire, object_pairs_hook=unique)
             if not isinstance(data, dict):
                 raise ValueError()
             cmd = data.get('command')

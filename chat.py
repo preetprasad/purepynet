@@ -1,5 +1,6 @@
 """Tier 6.3: bounded room and private messaging with polling."""
 import json
+from parser_budget import ParserBudget
 import re
 from collections import deque
 
@@ -60,7 +61,7 @@ class ChatService:
                         raise ValueError()
                     result[k] = v
                 return result
-            data = json.loads(wire.decode('utf-8'), object_pairs_hook=unique)
+            data = ParserBudget(max_bytes=MAX_FRAME).loads(wire, object_pairs_hook=unique)
             if not isinstance(data, dict):
                 raise ValueError()
             cmd = data.get('command')
