@@ -112,6 +112,8 @@ When many stations share one channel, two transmissions at once collide and both
 | HMAC-SHA256 tokens and frame tags | `purepycontrol.py`, `purepyweb.py`, `stream_authentication.py` | Standard-library cryptography; authenticates, does not hide content |
 | Replay window | `stream_replay.py` | Rejects a captured packet sent a second time within a session |
 | TLS 1.2+ with certificate and hostname checks | `stream_tls.py` | Python's `ssl`/OpenSSL; server authentication only, no mutual TLS |
+| Pre-shared key expiry, rotation and revocation | `stream_credentials.py` | Local policy for one owner; keys are provisioned out of band |
+| Deny-by-default command scopes | `scoped_authorization.py` | Binds each authenticated credential to the commands it may run |
 
 ### 3.10 Staying up: load balancing, health, checkpoints, faults and replication
 
@@ -136,6 +138,14 @@ A **discrete-event simulation** keeps a queue of future events and jumps the clo
 ### 3.15 A reliable stream, hardened step by step
 
 The 7.x releases take PurePyStream and add what a real transport needs, each as an opt-in layer that leaves the earlier wire format working: retransmission timers with round-trip estimation and backoff, selective acknowledgement ranges, sequence-number rollover, receiver flow control, congestion control and pacing, a real UDP loopback carrier, version and feature negotiation, pre-shared-key authentication, replay protection, and finally a separate TLS carrier. (`stream_timers.py`, `stream_sack.py`, `stream_sequence.py`, `stream_flow.py`, `stream_congestion.py`, `stream_udp.py`, `stream_negotiation.py`, `stream_authentication.py`, `stream_replay.py`, `stream_tls.py`)
+
+### 3.16 Hardening the services
+
+The 8.1 to 8.9 releases harden what is already there rather than adding layers. Pre-shared keys get a **lifecycle**: expiry, rotation and revocation, checked before every send and read. Administrative commands get **scoped authorisation**: each credential may run only the commands it was granted, and anything not granted is refused. JSON parsing gets a shared **budget** on bytes, tokens, nesting and number length, so a hostile document cannot exhaust memory. On the simulated link, **deficit round robin** shares bandwidth fairly by bytes instead of by packets, **active queue management** marks or drops early before the queue is full, and an opt-in **energy calibration** turns abstract counters into joules. The broker can **save and restore** retained messages, control requests can be **retried safely** (a repeated request gets the cached reply instead of running twice), and a **replicated worker queue** puts the load balancer behind consensus so work survives a leader failure. (`stream_credentials.py`, `scoped_authorization.py`, `parser_budget.py`, `byte_fair_qos.py`, `active_queue.py`, `energy_calibration.py`, `broker_durability.py`, `purepycontrol.py`, `replicated_queue.py`)
+
+### 3.17 Testing under failure, and measuring
+
+Distributed code is only as good as its worst schedule. The 9.x releases add a **fault matrix** that runs the replicated queue through every combination of network cut, node restart and lost or late request or reply, checking invariants after each. A **structured trace** gives every event a run-local ID, so one request can be followed across the queue, consensus and network layers. **Metrics aggregation** collects counters, latency histograms and throughput over a run in bounded memory. A **benchmark harness** runs paired, seeded scheduling experiments on simulated ticks, so two policies are compared on exactly the same traffic and the report is reproducible byte for byte. (`distributed_faults.py`, `structured_trace.py`, `simulation_metrics.py`, `benchmark.py`, `benchmarks/`)
 
 ---
 
@@ -166,9 +176,10 @@ Carriers          TCP loopback socket   UDP loopback socket   TLS   simulation c
 ### 5.2 Repository layout
 
 ```
-*.py              77 modules, one concept each, about 7,900 lines
-tests/            78 test modules, about 5,800 lines, 598 tests
-protocol_docs/    one specification per release (MVP-0.1.md to MVP-8.0.md),
+*.py              89 modules, one concept each, about 9,300 lines
+tests/            91 test modules, about 6,900 lines, 717 tests
+benchmarks/       the recorded benchmark report for MVP 9.3
+protocol_docs/    one specification per release (MVP-0.1.md to MVP-9.3.md),
                   the roadmap to 10.0, and the original tier plan
 deployment/       manage.sh, logrotate configuration, example file-logging config
 purepynet.service systemd unit for the concurrent server
@@ -195,6 +206,9 @@ The modules are flat on purpose: every file can be run directly (`python3 <modul
 | Distributed systems | `dht`, `consensus`, `role_election`, `mdns`, `adaptive_routing` |
 | Simulated network | `simulation`, `topology`, `ethernet`, `learning_switch`, `arp`, `ipv6`, `ndp`, `udp6`, `pmtu`, `dynamic_routing`, `integrated_stack` |
 | Stream transport | `stream_timers`, `stream_sack`, `stream_sequence`, `stream_flow`, `stream_congestion`, `stream_udp`, `stream_negotiation`, `stream_authentication`, `stream_replay`, `stream_tls` |
+| Service hardening | `stream_credentials`, `scoped_authorization`, `parser_budget`, `broker_durability`, `replicated_queue` |
+| Queueing and energy | `byte_fair_qos`, `active_queue`, `energy_calibration` |
+| Failure testing and measurement | `distributed_faults`, `structured_trace`, `simulation_metrics`, `benchmark` |
 
 ---
 
@@ -259,11 +273,14 @@ All twelve tiers are implemented, in releases 0.1 to 5.9. Releases 6.0 onward ar
 | UDP loopback carrier | **Built** (real sockets, loopback only) |
 | Stream negotiation, HMAC-SHA256 authentication, replay protection | **Built** |
 | TLS carrier with certificate and hostname verification | **Built**; server authentication only, no graceful shutdown, no certificate lifecycle |
-| Credential expiry, rotation and revocation | Planned (8.1) |
-| Scoped authorisation, shared parser budgets | Planned (8.2, 8.3) |
-| Byte-fair QoS and queue management | Planned (8.4, 8.5) |
-| Durable broker, idempotent requests, service replicated through consensus | Planned (8.7 to 8.9) |
-| Tracing, metrics aggregation, benchmarks, property tests | Planned (9.1 to 9.7) |
+| Credential expiry, rotation and revocation | **Built** (local, single owner) |
+| Scoped authorisation, shared parser budgets | **Built** |
+| Byte-fair QoS, active queue management, energy calibration | **Simulated** |
+| Durable broker snapshots, safe request retries, queue replicated through consensus | **Built** (simulated cluster) |
+| Distributed fault matrix, structured tracing, metrics aggregation | **Built** (simulation only) |
+| Paired, seeded benchmark harness | **Built**; measures simulated ticks, not real performance |
+| Anomaly detector robustness, feedback load controller | Planned (9.4, 9.5) |
+| Interoperability vectors, state-machine property tests | Planned (9.6, 9.7) |
 | Packaging, multi-node deployment demo, release validation | Planned (9.8 to 10.0) |
 | Interoperability with real network stacks | Not planned |
 | Independent security review | **Not done** |
@@ -284,7 +301,7 @@ All twelve tiers are implemented, in releases 0.1 to 5.9. Releases 6.0 onward ar
 python3 -m unittest discover -s tests
 ```
 
-598 tests should pass in a few seconds.
+717 tests should pass in a few seconds.
 
 ### The echo client and server
 
@@ -312,6 +329,8 @@ python3 integrated_stack.py   # UDP routed over Ethernet with ARP, then a link f
 python3 consensus.py          # a log entry commits, the leader fails, a new leader carries on
 python3 dht.py                # lookup, replica placement, and a value surviving churn
 python3 stream_replay.py      # an authenticated stream that rejects replayed packets
+python3 distributed_faults.py # the replicated queue under every fault combination, as JSON
+python3 benchmark.py          # paired scheduling experiments, as a reproducible JSON report
 ```
 
 ### Reading a release
@@ -328,15 +347,15 @@ One small release at a time. Each release implements exactly one item of the pla
 
 ### 9.2 Prototyping in Codex
 
-PurePyNet was developed in Codex (ChatGPT) sessions between 10 and 15 December 2026, as 80 consecutive releases numbered MVP 0.1 to MVP 8.0. Each run produced a source archive of the whole tree, and the release documents record test counts and, for some releases, the Git tree identifier of the result. Starting at 5.1 the work followed a written roadmap ([`protocol_docs/ROADMAP-5.1-to-10.0.md`](protocol_docs/ROADMAP-5.1-to-10.0.md)) that maps the remaining original sub-tiers and then lists proposed extensions up to 10.0.
+PurePyNet was developed in Codex (ChatGPT) sessions between 10 and 16 December 2026, as 93 consecutive releases numbered MVP 0.1 to MVP 9.3. Each run produced a source archive of the whole tree, and the release documents record test counts and, for some releases, the Git tree identifier of the result. Starting at 5.1 the work followed a written roadmap ([`protocol_docs/ROADMAP-5.1-to-10.0.md`](protocol_docs/ROADMAP-5.1-to-10.0.md)) that maps the remaining original sub-tiers and then lists proposed extensions up to 10.0.
 
 ### 9.3 Recovering the history
 
-The Codex environment could not write to GitHub, and only 31 of the 80 source archives were kept. The other 49 releases were recovered afterwards by rebuilding each tree from later archives and comparing its Git tree identifier with the one recorded when the release was made:
+The Codex environment could not write to GitHub, and only 31 of the first 80 source archives (0.1 to 8.0) were kept. From 8.1 onward every release archive was kept, together with a verification note giving its test count, Git tree identifier and checksums. The 49 missing releases were recovered afterwards by rebuilding each tree from later archives and comparing its Git tree identifier with the one recorded when the release was made:
 
 | Source | Releases | Meaning |
 |---|---|---|
-| **Original archive** | 31 | The archive produced when the release was made |
+| **Original archive** | 44 (31 up to 8.0, and 8.1 to 9.3) | The archive produced when the release was made |
 | **Reconstructed** | 45 | Rebuilt from later archives; the tree identifier matches the recorded original |
 | **Unverified candidate** | 4 (2.7, 2.8, 2.9, 5.2) | Rebuilt and passing its tests, but the tree does not match the record (or no record survives) |
 
@@ -428,22 +447,35 @@ Tests is the size of the suite at that release; every release passes its own sui
 | [7.8](protocol_docs/MVP-7.8.md) | Transport authentication | extension | 585 | Original archive |
 | [7.9](protocol_docs/MVP-7.9.md) | Replay protection | extension | 591 | Original archive |
 | [8.0](protocol_docs/MVP-8.0.md) | Secure transport boundary | extension | 598 | Original archive |
+| [8.1](protocol_docs/MVP-8.1.md) | Credential lifecycle | extension | 608 | Original archive |
+| [8.2](protocol_docs/MVP-8.2.md) | Scoped authorization | extension | 619 | Original archive |
+| [8.3](protocol_docs/MVP-8.3.md) | Bounded parsers | extension | 628 | Original archive |
+| [8.4](protocol_docs/MVP-8.4.md) | Byte-fair QoS | extension | 637 | Original archive |
+| [8.5](protocol_docs/MVP-8.5.md) | Active queue management | extension | 647 | Original archive |
+| [8.6](protocol_docs/MVP-8.6.md) | Energy calibration | extension | 651 | Original archive |
+| [8.7](protocol_docs/MVP-8.7.md) | Broker durability | extension | 658 | Original archive |
+| [8.8](protocol_docs/MVP-8.8.md) | Retrying control requests | extension | 668 | Original archive |
+| [8.9](protocol_docs/MVP-8.9.md) | Replicated worker queues | extension | 677 | Original archive |
+| [9.0](protocol_docs/MVP-9.0.md) | Distributed fault scenarios | extension | 687 | Original archive |
+| [9.1](protocol_docs/MVP-9.1.md) | Structured tracing | extension | 697 | Original archive |
+| [9.2](protocol_docs/MVP-9.2.md) | Metrics aggregation | extension | 707 | Original archive |
+| [9.3](protocol_docs/MVP-9.3.md) | Paired scheduler benchmarks | extension | 717 | Original archive |
 
 ### 9.5 This repository
 
-This repository replays the release packages as ordered Git history, with a `vX.Y` tag for each release it holds and release-series branches (`mvp-0.x/…` to `mvp-8.x/…`) merged into `main`. Commit dates come from the archives where an original archive exists. The final tree is byte-for-byte the MVP 8.0 archive, plus this README, the licence, `.gitignore`, the preserved tier plan and one workflow that tags release commits.
+This repository replays the release packages as ordered Git history, with a `vX.Y` tag for each release it holds and release-series branches (`mvp-0.x/…` to `mvp-9.x/…`) merged into `main`. Commit dates come from the archives where an original archive exists. The final tree is byte-for-byte the MVP 9.3 archive, plus this README, the licence, `.gitignore`, the preserved tier plan and one workflow that tags release commits.
 
 ---
 
 ## 10. Verification status
 
-Checked on Linux with Python 3.13 on 15 December 2026:
+Checked on Linux with Python 3.13 on 17 December 2026:
 
-- **Current tree:** all 598 tests pass.
-- **Every release:** each of the 80 release trees, 0.1 to 8.0, passes its own test suite when run in isolation (11 tests at 0.1, 598 at 8.0).
+- **Current tree:** all 717 tests pass.
+- **Every release:** each of the 93 release trees, 0.1 to 9.3, passes its own test suite when run in isolation (11 tests at 0.1, 717 at 9.3).
 - **No regressions in shape:** each release only adds or changes files relative to the one before; none removes a file.
-- **Final tree:** identical to the original MVP 8.0 archive.
-- **Tree identifiers:** the trees of 5.0, 7.7, 7.8 and 7.9 match the identifiers written into later release documents. The 45 reconstructed trees match the identifiers in the recovery notes.
+- **Final tree:** identical to the original MVP 9.3 archive.
+- **Tree identifiers:** the trees of 5.0, 7.7, 7.8 and 7.9 match the identifiers written into later release documents. The 45 reconstructed trees match the identifiers in the recovery notes. The trees of 8.1 and 9.3, and the archive checksums of 8.0, 8.1 and 9.3, match Codex's verification notes.
 - **Demonstrations:** the echo client and server and the module demonstrations listed in section 8 were run by hand.
 
 **Not verified:**
@@ -454,30 +486,17 @@ Checked on Linux with Python 3.13 on 15 December 2026:
 - The four unverified candidate releases against their originals.
 - The original records that the reconstructed trees were compared with; they come from the Codex session history and were not independently re-derived.
 - Interoperability of any wire format with real implementations or analysers, beyond the project's own golden vectors.
-- Performance of anything.
+- Performance of anything. The benchmark harness compares policies on simulated ticks; it says nothing about wall-clock speed.
 - Security of anything: there has been no fuzzing campaign beyond the built-in seeded fuzzer and no external review.
 
 ---
 
 ## 11. Roadmap to 10.0
 
-MVP 8.1 is the next release. These are proposed extensions, from [`protocol_docs/ROADMAP-5.1-to-10.0.md`](protocol_docs/ROADMAP-5.1-to-10.0.md):
+MVP 9.4 is the next release. These are proposed extensions, from [`protocol_docs/ROADMAP-5.1-to-10.0.md`](protocol_docs/ROADMAP-5.1-to-10.0.md):
 
 | Release | Scope | Acceptance target |
 |---|---|---|
-| 8.1 | credential lifecycle | Expiry, rotation and revocation semantics |
-| 8.2 | scoped authorization | Resource/command permissions and deny-by-default tests |
-| 8.3 | bounded parsers | Shared resource budgets and malformed-input tests |
-| 8.4 | byte-fair QoS | Deficit round robin and mixed-size fairness experiments |
-| 8.5 | queue management | Explicit congestion marking/drop policy and latency statistics |
-| 8.6 | energy model calibration interface | Unit-aware parameters and energy/latency comparisons |
-| 8.7 | broker durability | Recover retained messages from versioned atomic snapshots |
-| 8.8 | idempotent request handling | Bounded duplicate request cache and crash semantics |
-| 8.9 | replicated service integration | Replicate application operations through consensus simulation |
-| 9.0 | distributed fault scenarios | Partition, restart, delay and loss test matrix |
-| 9.1 | structured tracing | Correlated cross-layer event IDs and bounded trace export |
-| 9.2 | metrics aggregation | Latency histograms, counters and throughput snapshots |
-| 9.3 | benchmark harness | Seeded workloads and reproducible comparative reports |
 | 9.4 | anomaly detector robustness | Warm-up controls, drift handling and false-positive experiments |
 | 9.5 | feedback load controller | Cooldown, hysteresis and safe backlog migration |
 | 9.6 | interoperability vectors | Independent wire fixtures and optional external analyzer checks |
@@ -498,6 +517,8 @@ MVP 8.1 is the next release. These are proposed extensions, from [`protocol_docs
 - Custom protocols: [envelope builder](protocol_docs/MVP-4.4.md) · [PurePyStream](protocol_docs/MVP-4.5.md) · [PurePyControl](protocol_docs/MVP-4.6.md) · [PurePyDatagram](protocol_docs/MVP-4.7.md) · [PurePyWeb](protocol_docs/MVP-4.8.md)
 - Distributed systems: [DHT](protocol_docs/MVP-5.5.md) · [consensus](protocol_docs/MVP-5.6.md) · [role election](protocol_docs/MVP-5.7.md)
 - Simulated network: [discrete-event simulation](protocol_docs/MVP-6.0.md) · [Ethernet](protocol_docs/MVP-6.2.md) · [ARP](protocol_docs/MVP-6.4.md) · [integrated stack](protocol_docs/MVP-7.0.md)
+- Hardening: [credential lifecycle](protocol_docs/MVP-8.1.md) · [scoped authorisation](protocol_docs/MVP-8.2.md) · [parser budgets](protocol_docs/MVP-8.3.md) · [byte-fair QoS](protocol_docs/MVP-8.4.md) · [replicated queues](protocol_docs/MVP-8.9.md)
+- Failure and measurement: [fault scenarios](protocol_docs/MVP-9.0.md) · [tracing](protocol_docs/MVP-9.1.md) · [metrics](protocol_docs/MVP-9.2.md) · [benchmarks](protocol_docs/MVP-9.3.md)
 
 ---
 
